@@ -102,6 +102,13 @@ export function parentOf(tree: SubjectTree, value: string): string | null {
   return null
 }
 
+/** A subject with children is a grouping node and cannot be assigned to a transaction. */
+export function isLeafSubject(tree: SubjectTree, value: string): boolean {
+  if (!value || tree.taxOptions.includes(value)) return true
+  const group = tree.groups.find((candidate) => candidate.name === value)
+  return !group || group.children.length === 0
+}
+
 /** Every pickable value in the tree. */
 export function allValues(tree: SubjectTree): Set<string> {
   const s = new Set<string>(tree.taxOptions)

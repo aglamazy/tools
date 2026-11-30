@@ -3,6 +3,7 @@ import type { Category } from '@/app/types/category'
 import {
   buildSubjectTree,
   initialActive,
+  isLeafSubject,
   parentOf,
   pushRecent,
   stepActive,
@@ -36,6 +37,14 @@ const options = (rows: PickerRow[]) =>
   rows.flatMap((r) => (r.kind === 'option' ? [`${r.level ? '  ' : ''}${r.value}${r.context ? '*' : ''}`] : [`# ${r.label}`]))
 
 describe('subject tree (aglamazo#469)', () => {
+  it('only leaf subjects are assignable; grouping parents remain visible but are not selectable (aglamazo#501)', () => {
+    expect(isLeafSubject(tree, 'רכב')).toBe(false)
+    expect(isLeafSubject(tree, 'דלק')).toBe(true)
+    expect(isLeafSubject(tree, 'יתום')).toBe(true)
+    expect(isLeafSubject(tree, 'ביטוח לאומי (agla)')).toBe(true)
+    expect(isLeafSubject(tree, 'נושא ישן')).toBe(true)
+  })
+
   it('groups children by parentId and subCategories, keeps orphans, filters by sign', () => {
     expect(tree.groups).toEqual([
       { name: 'רכב', children: ['דלק', 'חניה'] },
