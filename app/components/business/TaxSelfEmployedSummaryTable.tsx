@@ -426,6 +426,7 @@ export default function SelfEmployedSummaryTable({ businesses, transactions, biz
                             <ExpenseMatchCell
                               transaction={{
                                 id: tx.id,
+                                syncId: tx.syncId,
                                 date: tx.date,
                                 description: tx.description || '',
                                 merchant: tx.merchant,
