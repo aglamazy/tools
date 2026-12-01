@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { vatDeductibleCategoryNames } from './vatExpenseScope'
+import { closedVatTotals, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
 import { db, type Business, type Transaction, type YpayDocument, type ExpenseDocument, type Project, type VatPayment, type Supplier } from '@/app/db/financeDB'
 import type { Category } from '@/app/types/category'
 import { getVatRateForDate } from '@/app/lib/vat'
@@ -355,6 +355,7 @@ export default function TaxVatSection({
       if (isPeriodClosed) {
         // Closed period: only show transactions with a doc tagged to this payment.
         if (!linkedDoc) continue
+        if (!isDateInVatPeriod(txDate, selectedPeriod.startISO, selectedPeriod.endISO)) continue
       } else {
         // Open period: untagged docs on/after the cutoff, rolled forward
         // past any closed period so a late doc joins the next open one (#402).
@@ -393,10 +394,9 @@ export default function TaxVatSection({
   }, [effectiveTransactions, expCategoryMap, businesses, categoryByName, expenseDocs, cutoff, personUid, selectedPeriod, isPeriodClosed, selectedPayment, periods, closedPeriodKeys])
 
   const totals = useMemo(() => {
-    const output = incomeRows.reduce((s, r) => s + r.outputVat, 0)
-    const input = expenseRows.reduce((s, r) => s + r.inputVat, 0)
-    return { output, input, net: output - input }
-  }, [incomeRows, expenseRows])
+    const output = incomeRows.reduce((s, r) => s + r.outputVat, 0); const input = expenseRows.reduce((s, r) => s + r.inputVat, 0)
+    return isPeriodClosed ? closedVatTotals({ output, input, net: output - input }, selectedPayment) : { output, input, net: output - input }
+  }, [incomeRows, expenseRows, isPeriodClosed, selectedPayment])
 
   const missingDocCount = expenseRows.filter(r => !r.hasDoc).length
   const zeroVatCount = expenseRows.filter(r => r.isZeroVat).length; const handledCount = expenseRows.filter(r => r.isHandled).length

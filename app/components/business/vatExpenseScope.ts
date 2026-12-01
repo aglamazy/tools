@@ -19,3 +19,21 @@ export function vatDeductibleCategoryNames(
   }
   return names
 }
+
+/** A closed filing only displays expenses whose transaction date belongs to it. */
+export function isDateInVatPeriod(date: Date, periodStart: string, periodEnd: string): boolean {
+  const start = new Date(`${periodStart}T00:00:00`)
+  const end = new Date(`${periodEnd}T23:59:59.999`)
+  return date >= start && date <= end
+}
+
+export type VatTotals = { output: number; input: number; net: number }
+
+/** Once filed, the authority's recorded figures are the closed view's source of truth. */
+export function closedVatTotals(computed: VatTotals, filed?: Partial<VatTotals>): VatTotals {
+  if (!filed) return computed
+  const output = typeof filed.output === 'number' ? filed.output : computed.output
+  const input = typeof filed.input === 'number' ? filed.input : computed.input
+  const net = typeof filed.net === 'number' ? filed.net : output - input
+  return { output, input, net }
+}

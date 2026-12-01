@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { vatDeductibleCategoryNames } from './vatExpenseScope'
+import { closedVatTotals, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
 
 // aglamazo#487: Yaakov's tab must not list Suzi's business (Tishrey)
 // expenses; a household deductible category stays.
@@ -25,5 +25,17 @@ describe('vatDeductibleCategoryNames', () => {
     const names = vatDeductibleCategoryNames(expCategoryMap, ['biz-tishrey', undefined])
     expect(names.has('עסק סוזי')).toBe(true)
     expect(names.has('עסק יעקב')).toBe(false)
+  })
+})
+
+describe('closed VAT period view', () => {
+  it('keeps only expenses dated inside the filed period', () => {
+    expect(isDateInVatPeriod(new Date('2026-09-01T12:00:00'), '2026-09-01', '2026-10-31')).toBe(true)
+    expect(isDateInVatPeriod(new Date('2026-08-31T12:00:00'), '2026-09-01', '2026-10-31')).toBe(false)
+  })
+
+  it('uses the filed input and payable figures after closing', () => {
+    expect(closedVatTotals({ output: 1207, input: 571, net: 636 }, { output: 1207, input: 136, net: 1071 }))
+      .toEqual({ output: 1207, input: 136, net: 1071 })
   })
 })
