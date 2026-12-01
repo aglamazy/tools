@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { closedVatTotals, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
+import { closedVatTotals, isBlankIncomePlaceholder, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
 
 // aglamazo#487: Yaakov's tab must not list Suzi's business (Tishrey)
 // expenses; a household deductible category stays.
@@ -37,5 +37,13 @@ describe('closed VAT period view', () => {
   it('uses the filed input and payable figures after closing', () => {
     expect(closedVatTotals({ output: 1207, input: 571, net: 636 }, { output: 1207, input: 136, net: 1071 }))
       .toEqual({ output: 1207, input: 136, net: 1071 })
+  })
+})
+
+describe('income placeholder filtering', () => {
+  it('excludes a blank 109 placeholder but keeps real documents and equal totals', () => {
+    expect(isBlankIncomePlaceholder(109, undefined, '')).toBe(true)
+    expect(isBlankIncomePlaceholder(109, 0, 'https://drive.test/doc')).toBe(false)
+    expect(isBlankIncomePlaceholder(108, undefined, '')).toBe(false)
   })
 })

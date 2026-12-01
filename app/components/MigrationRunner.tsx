@@ -5,6 +5,7 @@ import { migrateFromLocalStorage } from '@/app/db/migration'
 import { migrateBusinessCategories } from '@/app/db/businessCategoryMigration'
 import { runNormalizeTransactionsOnce } from '@/app/services/migrations/normalizeTransactions'
 import { runMigrateLegacyLocalStorageStoresOnce } from '@/app/services/migrations/migrateLegacyLocalStorageStores'
+import { runCleanupBlankYpayDocumentsOnce } from '@/app/services/migrations/cleanupBlankYpayDocuments'
 
 export default function MigrationRunner() {
   const [, setMigrationStatus] = useState<'pending' | 'running' | 'success' | 'error'>('pending')
@@ -34,6 +35,9 @@ export default function MigrationRunner() {
 
       // subjectStore/timerStore localStorage → Dexie synced tables (one-time)
       await runMigrateLegacyLocalStorageStoresOnce()
+
+      // Remove legacy blank income-document placeholders through Dexie.
+      await runCleanupBlankYpayDocumentsOnce()
 
       setMigrationStatus('success')
     }

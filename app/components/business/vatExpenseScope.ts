@@ -37,3 +37,8 @@ export function closedVatTotals(computed: VatTotals, filed?: Partial<VatTotals>)
   const net = typeof filed.net === 'number' ? filed.net : output - input
   return { output, input, net }
 }
+
+/** Legacy link flow placeholder: a receipt-shaped row with no document. */
+export function isBlankIncomePlaceholder(docType: number, amount: number | undefined, url: string | undefined): boolean {
+  return docType === 109 && amount == null && !url
+}

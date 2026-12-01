@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { migratePartnerPaidBusinessId } from '@/app/services/migrations/migratePartnerPaidBusinessId'
 import { db } from '@/app/db/financeDB'
+import { deleteDefectRows } from '@/app/services/defectRowDeletion'
 
 /**
  * Exposes one-shot data-repair migrations on `window.aglamazoMigrations` so
@@ -24,6 +25,7 @@ export default function MigrationsRegistry() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     const migrations = {
+      deleteDefectRows,
       partnerPaidBusinessId: migratePartnerPaidBusinessId,
       dumpBusinesses: async () => {
         const rows = await db.businesses.toArray()

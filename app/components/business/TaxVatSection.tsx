@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { closedVatTotals, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
+import { closedVatTotals, isBlankIncomePlaceholder, isDateInVatPeriod, vatDeductibleCategoryNames } from './vatExpenseScope'
 import { db, type Business, type Transaction, type YpayDocument, type ExpenseDocument, type Project, type VatPayment, type Supplier } from '@/app/db/financeDB'
 import type { Category } from '@/app/types/category'
 import { getVatRateForDate } from '@/app/lib/vat'
@@ -286,7 +286,7 @@ export default function TaxVatSection({
     const rows: IncomeRow[] = []
     const unassigned: YpayDocument[] = []
     for (const d of ypayDocs) {
-      if (!taxableTypes.has(d.docType)) continue
+      if (!taxableTypes.has(d.docType) || isBlankIncomePlaceholder(d.docType, d.amount, d.url)) continue
       const owner = resolveVatIncomeOwner(d, businesses, projects)
       if (owner === null) continue
       const created = new Date(d.createdAt)
