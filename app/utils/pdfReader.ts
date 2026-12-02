@@ -81,7 +81,11 @@ async function fetchExtractionChunk(
     cardNumber: json.cardNumber,
     billingDate: json.billingDate,
     processingMonth: json.processingMonth,
-    statementTotals: Array.isArray(json.statementTotals) ? json.statementTotals : [],
+    statementTotals: Array.isArray(json.statementTotals)
+      ? json.statementTotals.map((t: unknown) =>
+          typeof t === 'number' ? { amount: t, label: '' } : (t as { amount: number; label: string }),
+        )
+      : [],
     rows: json.rawRows,
     rawRows: json.rawRows,
   }

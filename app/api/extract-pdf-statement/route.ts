@@ -23,7 +23,7 @@ const SYSTEM_PROMPT = `אתה מומחה בקריאת דפי בנק וכרטיס
    (ב) בטבלת "עסקאות שטרם נקלטו" (עסקאות שעדיין לא נקלטו/הומרו סופית) — שם מופיע רק הסכום במטבע חוץ, ללא המרה לשקלים כלל (ההמרה תופיע רק בדוח החודש הבא לאחר שהעסקה תיסלק). עבור שורות כאלה: השאר billAmount כ-null (אל תמלא את הסכום במטבע חוץ בשדה billAmount) — עדיף להשמיט את הערך מאשר לנחש אותו.
 7. טבלת "רכישות בחו"ל" של ישראכרט: עמודת "סכום מקורי" (עם סמל המטבע: ₪ / $ / € / ALL וכו') היא txAmount, והסמל הוא currency; העמודה "סכום החיוב נטו לתשלום ב-₪" (הימנית ביותר) היא billAmount. גם כשהסכום המקורי כבר בשקלים — מלא billAmount (אותו סכום) ו-currency="ILS". לעולם אל תשאיר גם billAmount וגם currency ריקים בשורה.
 8. כל עסקה היא שורה אחת שמתחילה בתאריך משלה. עמודת "ענף" (קטגוריה: דלק, מסעדות/קפה, תקשורת…) ועמודת "סוג"/"כרטיס" הן תכונות של אותה שורה — לעולם לא שורה נפרדת. אל תחזיר שורה שאין לה תאריך משלה בעמוד.
-9. statementTotals: כל סכום בשורת "סה"כ חיוב לתאריך" שמופיעה בעמוד הזה (מספר לכל שורה כזו, בסימן שלה). אם אין בעמוד שורה כזו — רשימה ריקה.
+9. statementTotals: כל סכום בשורת "סה"כ חיוב לתאריך" שמופיעה בעמוד הזה (אובייקט לכל שורה כזו: amount = הסכום בסימן שלו, label = הטקסט המודפס של השורה עצמה, למשל סה"כ חיוב לתאריך 10/09/26). אם אין בעמוד שורה כזו — רשימה ריקה.
 10. החזר אך ורק JSON תקין, ללא markdown, ללא הסברים.
 
 מבנה ה-JSON:
@@ -33,7 +33,7 @@ const SYSTEM_PROMPT = `אתה מומחה בקריאת דפי בנק וכרטיס
   "cardNumber": "1473" או null,
   "billingDate": "10/04/2026" או null,
   "processingMonth": "04/2026" או null,
-  "statementTotals": [10696.91],
+  "statementTotals": [{ "amount": 10696.91, "label": "סה\"כ חיוב לתאריך 10/09/26" }],
   "rows": [
     { "date": "DD/MM/YYYY", "description": "...", "debit": 0, "credit": 100.50, "balance": 12345.67, "reference": "..." },
     { "date": "DD/MM/YYYY", "merchant": "...", "txAmount": 150.00, "billAmount": 150.00, "detail": "תשלום 1 מתוך 3" }
@@ -50,7 +50,14 @@ const GEMINI_RESPONSE_SCHEMA = {
     cardNumber: { type: 'string', nullable: true },
     billingDate: { type: 'string', nullable: true },
     processingMonth: { type: 'string', nullable: true },
-    statementTotals: { type: 'array', items: { type: 'number' } },
+    statementTotals: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { amount: { type: 'number' }, label: { type: 'string' } },
+        required: ['amount', 'label'],
+      },
+    },
     rows: {
       type: 'array',
       items: {

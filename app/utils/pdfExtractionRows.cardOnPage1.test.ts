@@ -24,7 +24,7 @@ const page1: Extraction = {
   rows: [row('A', 1000), row('B', 766.93)],
 }
 const page2: Extraction = {
-  kind: 'credit', cardNumber: null, billingDate: null, statementTotals: [3766.93],
+  kind: 'credit', cardNumber: null, billingDate: null, statementTotals: [{ amount: 3766.93, label: '' }],
   rows: [row('C', 2000)],
 }
 const page3: Extraction = {
@@ -32,7 +32,7 @@ const page3: Extraction = {
   rows: [row('D', 10000), row('E', 5180.45)],
 }
 const page4: Extraction = {
-  kind: 'credit', cardNumber: null, billingDate: null, statementTotals: [15180.45],
+  kind: 'credit', cardNumber: null, billingDate: null, statementTotals: [{ amount: 15180.45, label: '' }],
   rows: [],
 }
 

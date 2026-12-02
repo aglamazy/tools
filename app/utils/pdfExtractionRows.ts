@@ -16,6 +16,9 @@ export type ExtractedRow = {
   detail?: string | null
 }
 
+/** A printed statement total; label = the line's printed text, used to tell one total read twice from two real sections. */
+export type StatementTotal = { amount: number; label: string }
+
 export type Extraction = {
   kind: 'bank' | 'credit'
   accountNumber?: string | null
@@ -24,7 +27,7 @@ export type Extraction = {
   processingMonth?: string | null
   // Every "סה"כ חיוב לתאריך" figure printed on the page(s) — the statement's
   // own totals, used to reconcile the extracted rows (aglamazo#452).
-  statementTotals?: number[] | null
+  statementTotals?: StatementTotal[] | null
   rows: ExtractedRow[]
 }
 
@@ -123,9 +126,19 @@ export function mergeExtractions(chunks: Extraction[]): Extraction {
     cardNumber: firstNonNull('cardNumber') ?? null,
     billingDate: firstNonNull('billingDate') ?? null,
     processingMonth: firstNonNull('processingMonth') ?? null,
-    statementTotals: chunks.flatMap((c) => c.statementTotals ?? []),
+    statementTotals: dedupeTotals(chunks.flatMap((c) => c.statementTotals ?? [])),
     rows: chunks.flatMap((c) => c.rows),
   }
+}
+
+// Drop a total only when an earlier one has the same amount AND the same
+// non-empty label (one printed line read by two chunks, aglamazo#509).
+function dedupeTotals(totals: StatementTotal[]): StatementTotal[] {
+  return totals.filter((t, i) => {
+    const label = t.label.trim()
+    if (!label) return true
+    return !totals.slice(0, i).some((e) => e.amount === t.amount && e.label.trim() === label)
+  })
 }
 
 /**
@@ -161,7 +174,7 @@ export function reconcileCreditTotals(extraction: Extraction): string | null {
   if (extraction.kind !== 'credit') return null
   const totals = extraction.statementTotals ?? []
   if (totals.length === 0) return null
-  const expected = round2(totals.reduce((a, t) => a + t, 0))
+  const expected = round2(totals.reduce((a, t) => a + t.amount, 0))
   const sheet = creditRows(extraction)
   const headerIdx = sheet.findIndex((r) => r[0] === 'תאריך עסקה')
   const actual = round2(
