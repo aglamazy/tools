@@ -27,7 +27,7 @@ const EXCLUDED_DIRS = new Set([
 ])
 
 /** Routes that should not appear in the sitemap (e.g. require query params) */
-const EXCLUDED_ROUTES = new Set(['/invite'])
+const EXCLUDED_ROUTES = new Set(['/invite', '/dev-test-login'])
 
 interface DiscoveredRoute {
   routePath: string

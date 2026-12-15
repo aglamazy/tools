@@ -19,7 +19,7 @@ const EXCLUDED_DIRS = new Set([
   'utils',
   'types',
 ])
-const EXCLUDED_ROUTES = new Set(['/invite'])
+const EXCLUDED_ROUTES = new Set(['/invite', '/dev-test-login'])
 
 function discoverRoutes(dir, basePath = '') {
   const routes = []
