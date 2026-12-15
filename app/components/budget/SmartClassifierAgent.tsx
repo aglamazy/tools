@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { transactionStore } from '@/app/stores/transactionStore'
 import { subjectStore } from '@/app/stores/subjectStore'
 import SubjectSelect from '@/app/components/budget/SubjectSelect'
+import { BUDGET_FULL_SCREEN_PANEL_Z_INDEX, BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX } from './layers'
 import { llmPrefsStore } from '@/app/stores/llmPrefsStore'
 import { db } from '@/app/db/financeDB'
 import { CLASSIFY_BATCH_SIZE, CLASSIFY_PARALLEL, chunkList, runPool } from '@/app/services/classify/classifyBatching'
@@ -362,7 +363,7 @@ export default function SmartClassifierAgent({ month, onClose, onApplied }: Prop
           position: 'fixed',
           inset: 0,
           background: '#fff',
-          zIndex: 999998,
+          zIndex: BUDGET_FULL_SCREEN_PANEL_Z_INDEX,
           direction: 'rtl',
           overflow: 'hidden',
           paddingTop: `${TOOLBAR_HEIGHT}px`,
@@ -636,7 +637,7 @@ export default function SmartClassifierAgent({ month, onClose, onApplied }: Prop
           padding: '0 1.25rem',
           borderBottom: '1px solid #e2e8f0',
           background: '#fff',
-          zIndex: 999999,
+          zIndex: BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX,
           direction: 'rtl',
           boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
         }}

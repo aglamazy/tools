@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CategoriesTab from '@/app/components/settings/CategoriesTab'
+import { BUDGET_FULL_SCREEN_PANEL_Z_INDEX, BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX } from './layers'
 
 export default function SubjectsOverlay({ onClose }: { onClose: () => void }) {
   const [mounted, setMounted] = useState(false)
@@ -25,7 +26,7 @@ export default function SubjectsOverlay({ onClose }: { onClose: () => void }) {
           position: 'fixed',
           inset: 0,
           background: '#fff',
-          zIndex: 999998,
+          zIndex: BUDGET_FULL_SCREEN_PANEL_Z_INDEX,
           direction: 'rtl',
           overflow: 'auto',
           paddingTop: '56px',
@@ -48,7 +49,7 @@ export default function SubjectsOverlay({ onClose }: { onClose: () => void }) {
           padding: '0 1.25rem',
           borderBottom: '1px solid #e2e8f0',
           background: '#fff',
-          zIndex: 999999,
+          zIndex: BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX,
           direction: 'rtl',
           boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
         }}

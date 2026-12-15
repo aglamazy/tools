@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Category } from '@/app/types/category'
+import { SUBJECT_SELECT_POPOVER_Z_INDEX } from './layers'
 import {
   buildSubjectTree,
   CLEAR_LABEL,
@@ -247,7 +248,7 @@ export default function SubjectSelect({
               left: pos.left,
               width: pos.width,
               maxHeight: pos.maxHeight,
-              zIndex: 1000,
+              zIndex: SUBJECT_SELECT_POPOVER_Z_INDEX,
               display: 'flex',
               flexDirection: 'column',
               background: '#fff',
