@@ -27,4 +27,14 @@ describe('buildUploadedExpenseDoc (aglamazo#489)', () => {
     expect(byTx.get(lineA)?.map(d => d.fileName)).toEqual(['a.pdf'])
     expect(byTx.get(lineB)?.map(d => d.fileName)).toEqual(['b.pdf'])
   })
+
+  it('preserves the drill-down transaction syncId for the stored document (aglamazo#492)', () => {
+    const doc = buildUploadedExpenseDoc({
+      transactionSyncId: 'drilldown-sync-918',
+      fileName: 'water.pdf',
+      uploaded: { webViewLink: 'https://drive.example/water' },
+      extracted: { amount: 333.26 },
+    })
+    expect(doc.transactionId).toBe('drilldown-sync-918')
+  })
 })

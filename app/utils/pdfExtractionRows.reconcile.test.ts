@@ -4,16 +4,17 @@ import {
   mergeExtractions,
   reconcileCreditTotals,
   type Extraction,
+  type StatementTotal,
   type ExtractedRow,
 } from './pdfExtractionRows'
 
 // aglamazo#452 — shapes measured on the real Oct 1473 statement (2026-11-24):
 // a foreign row whose NIS figure was dropped, a refund, and a short read.
-const page = (rows: ExtractedRow[], statementTotals: number[] = []): Extraction => ({
+const page = (rows: ExtractedRow[], statementTotals: Array<number | StatementTotal> = []): Extraction => ({
   kind: 'credit',
   cardNumber: '1473',
   billingDate: '11/10/2026',
-  statementTotals,
+  statementTotals: statementTotals.map((t) => (typeof t === 'number' ? { amount: t, label: '' } : t)),
   rows,
 })
 
@@ -32,7 +33,7 @@ describe('reconcileCreditTotals (aglamazo#452)', () => {
       page([ils('B', 200)], [467.45]),
       page([ils('C', 400), refund], [122]),
     ])
-    expect(merged.statementTotals).toEqual([467.45, 122])
+    expect(merged.statementTotals).toEqual([{ amount: 467.45, label: '' }, { amount: 122, label: '' }])
     expect(reconcileCreditTotals(merged)).toBeNull()
   })
 
@@ -56,6 +57,30 @@ describe('reconcileCreditTotals (aglamazo#452)', () => {
 
   it('does not block when the statement printed no total', () => {
     expect(reconcileCreditTotals(page([ils('A', 100)]))).toBeNull()
+  })
+})
+
+describe('statement total read twice (aglamazo#509)', () => {
+  const T = (amount: number, label: string): StatementTotal => ({ amount, label })
+  it('(a) same amount+label from two chunks counts once', () => {
+    const merged = mergeExtractions([
+      page([ils('A', 10000)], [T(18947.38, 'X')]),
+      page([ils('B', 8947.38)], [T(18947.38, 'X')]),
+    ])
+    expect(merged.statementTotals).toHaveLength(1)
+    expect(reconcileCreditTotals(merged)).toBeNull()
+  })
+  it('(b) equal amounts, different labels are both kept', () => {
+    const totals = [T(100, 'סה"כ חיוב לתאריך 10/09/26'), T(100, 'סה"כ חיוב לתאריך 10/10/26')]
+    const mk = (n: number) => mergeExtractions([page([ils('A', 100)], [totals[0]]), page([ils('B', 100 * n - 100)], [totals[1]])])
+    const ok = mk(2)
+    expect(ok.statementTotals).toHaveLength(2)
+    expect(reconcileCreditTotals(ok)).toBeNull()
+    expect(reconcileCreditTotals(mergeExtractions([page([ils('A', 100)], totals)]))).not.toBeNull()
+  })
+  it('(d) equal amounts with empty labels are both kept', () => {
+    const merged = mergeExtractions([page([ils('A', 100)], [T(100, '')]), page([ils('B', 100)], [T(100, ' ')])])
+    expect(merged.statementTotals).toHaveLength(2)
   })
 })
 

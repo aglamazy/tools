@@ -16,6 +16,9 @@ export type ExtractedRow = {
   detail?: string | null
 }
 
+/** A printed statement total; label = the line's printed text, used to tell one total read twice from two real sections. */
+export type StatementTotal = { amount: number; label: string }
+
 export type Extraction = {
   kind: 'bank' | 'credit'
   accountNumber?: string | null
@@ -24,7 +27,7 @@ export type Extraction = {
   processingMonth?: string | null
   // Every "סה"כ חיוב לתאריך" figure printed on the page(s) — the statement's
   // own totals, used to reconcile the extracted rows (aglamazo#452).
-  statementTotals?: number[] | null
+  statementTotals?: StatementTotal[] | null
   rows: ExtractedRow[]
 }
 
@@ -123,9 +126,19 @@ export function mergeExtractions(chunks: Extraction[]): Extraction {
     cardNumber: firstNonNull('cardNumber') ?? null,
     billingDate: firstNonNull('billingDate') ?? null,
     processingMonth: firstNonNull('processingMonth') ?? null,
-    statementTotals: chunks.flatMap((c) => c.statementTotals ?? []),
+    statementTotals: dedupeTotals(chunks.flatMap((c) => c.statementTotals ?? [])),
     rows: chunks.flatMap((c) => c.rows),
   }
+}
+
+// Drop a total only when an earlier one has the same amount AND the same
+// non-empty label (one printed line read by two chunks, aglamazo#509).
+function dedupeTotals(totals: StatementTotal[]): StatementTotal[] {
+  return totals.filter((t, i) => {
+    const label = t.label.trim()
+    if (!label) return true
+    return !totals.slice(0, i).some((e) => e.amount === t.amount && e.label.trim() === label)
+  })
 }
 
 /**
@@ -161,7 +174,7 @@ export function reconcileCreditTotals(extraction: Extraction): string | null {
   if (extraction.kind !== 'credit') return null
   const totals = extraction.statementTotals ?? []
   if (totals.length === 0) return null
-  const expected = round2(totals.reduce((a, t) => a + t, 0))
+  const expected = round2(totals.reduce((a, t) => a + t.amount, 0))
   const sheet = creditRows(extraction)
   const headerIdx = sheet.findIndex((r) => r[0] === 'תאריך עסקה')
   const actual = round2(
@@ -173,4 +186,45 @@ export function reconcileCreditTotals(extraction: Extraction): string | null {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100
+}
+
+export type KnownIdentifiers = { cardNumber?: string | null; accountNumber?: string | null }
+
+/** Fill a chunk's missing card/account number from what page 1 established (aglamazo#504). */
+export function withKnownIdentifiers(e: Extraction, known: KnownIdentifiers): Extraction {
+  return {
+    ...e,
+    cardNumber: e.cardNumber || known.cardNumber || null,
+    accountNumber: e.accountNumber || known.accountNumber || null,
+  }
+}
+
+/**
+ * Per-chunk validation run by the extraction route (retry on a non-null
+ * message). A missing identifier is the cheapest signal of a degenerate read
+ * (aglamazo#358) — but only on a chunk that should print it: a continuation
+ * page of an Isracard statement does not, so an identifier page 1 already
+ * established counts (aglamazo#504: chunks 2/4 and 3/4 failed 422 x3).
+ */
+export function validateChunkExtraction(extraction: Extraction, known: KnownIdentifiers = {}): string | null {
+  if (extraction.kind !== 'bank' && extraction.kind !== 'credit') {
+    return 'המסמך אינו דף בנק או פירוט כרטיס אשראי — אנא בדוק את הקובץ שהועלה.'
+  }
+  const e = withKnownIdentifiers(extraction, known)
+  if (e.kind === 'credit' && !e.cardNumber) {
+    return 'החילוץ לא זיהה מספר כרטיס — ייתכן שהמסמך נקרא בצורה שגויה. מנסה שוב.'
+  }
+  if (e.kind === 'bank' && !e.accountNumber) {
+    return 'החילוץ לא זיהה מספר חשבון — ייתכן שהמסמך נקרא בצורה שגויה. מנסה שוב.'
+  }
+  // aglamazo#452: a foreign row with no NIS figure would store its original amount.
+  const ambiguous = findAmbiguousCreditRows(e)
+  if (ambiguous.length > 0) {
+    return `החילוץ הניב ${ambiguous.length} שורות ללא סכום חיוב בשקלים וללא מטבע — מנסה שוב.`
+  }
+  const zeroAmountRows = findZeroAmountRows(e)
+  if (zeroAmountRows.length > 0) {
+    return `החילוץ הניב ${zeroAmountRows.length} שורות עם סכום 0 מתוך ${e.rows.length} — ככל הנראה המסמך גדול מדי לחילוץ במכה אחת. פצל את הקובץ לחלקים קטנים יותר ונסה שוב.`
+  }
+  return null
 }

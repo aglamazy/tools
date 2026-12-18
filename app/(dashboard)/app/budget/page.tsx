@@ -25,6 +25,7 @@ import { useTransactionSort, type SortKey } from '@/app/components/budget/useTra
 import { matchesTransactionSearch } from '@/app/components/budget/transactionSearch'
 import TransactionSearchTab from '@/app/components/budget/TransactionSearchTab'
 import { expandSelectedCategories, matchesSelectedCategories } from '@/app/components/budget/expandSelectedCategories'
+import { isInUnclassifiedSnapshot, snapshotUnclassifiedIds } from '@/app/components/budget/unclassifiedFilter'
 
 const SORTABLE_COLS: [SortKey, string][] = [
   ['date', 'תאריך'],
@@ -54,6 +55,7 @@ function BudgetPageContent() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [autoClassifiedIds, setAutoClassifiedIds] = useState<Set<string>>(new Set())
   const [hideClassified, setHideClassified] = useState(false)
+  const [unclassifiedSnapshot, setUnclassifiedSnapshot] = useState<Set<string> | null>(null)
   // Free-text search across date/business/category/payment-method/amount —
   // independent of the other filters below, applied first so it narrows
   // whichever branch (type/category/hideClassified) ends up matching.
@@ -353,7 +355,7 @@ function BudgetPageContent() {
       return matchesSelectedCategories(t.category, expandedSelectedCategories, categories)
     }
     if (hideClassified) {
-      return !t.category || t.category.trim() === ''
+      return isInUnclassifiedSnapshot(t, unclassifiedSnapshot)
     }
 
     // Show all transactions if no filters applied
@@ -474,7 +476,15 @@ function BudgetPageContent() {
               {selectedMonth && (
                 <>
                   <button
-                    onClick={() => setHideClassified(!hideClassified)}
+                    onClick={() => {
+                      if (hideClassified) {
+                        setHideClassified(false)
+                        setUnclassifiedSnapshot(null)
+                      } else {
+                        setUnclassifiedSnapshot(snapshotUnclassifiedIds(transactions))
+                        setHideClassified(true)
+                      }
+                    }}
                     className="upload-another-btn"
                     style={{ margin: 0, padding: '0.5rem 1rem', fontSize: '0.875rem' }}
                     disabled={selectedCategories.size > 0}
@@ -874,4 +884,3 @@ function BudgetPageContent() {
     </main>
   )
 }
-

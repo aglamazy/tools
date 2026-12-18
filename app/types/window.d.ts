@@ -1,9 +1,11 @@
 import type { Business } from '@/app/db/financeDB'
 import type { PartnerPaidMigrationReport, VendorRule } from '@/app/services/migrations/migratePartnerPaidBusinessId'
+import type { deleteDefectRows } from '@/app/services/defectRowDeletion'
 
 declare global {
-  interface Window {
+    interface Window {
     aglamazoMigrations?: {
+      deleteDefectRows: typeof deleteDefectRows
       partnerPaidBusinessId: (opts?: { dryRun?: boolean; vendorRules?: VendorRule[] }) => Promise<PartnerPaidMigrationReport>
       dumpBusinesses: () => Promise<Array<{
         id: number | undefined

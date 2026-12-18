@@ -3,10 +3,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Category } from '@/app/types/category'
+import { SUBJECT_SELECT_POPOVER_Z_INDEX } from './layers'
 import {
   buildSubjectTree,
   CLEAR_LABEL,
   initialActive,
+  isLeafSubject,
   parentOf,
   pushRecent,
   stepActive,
@@ -118,6 +120,7 @@ export default function SubjectSelect({
   }, [])
 
   const choose = (v: string) => {
+    if (v && !isLeafSubject(tree, v)) return
     if (v) {
       const next = pushRecent(readRecent(), v)
       writeRecent(next)
@@ -245,7 +248,7 @@ export default function SubjectSelect({
               left: pos.left,
               width: pos.width,
               maxHeight: pos.maxHeight,
-              zIndex: 1000,
+              zIndex: SUBJECT_SELECT_POPOVER_Z_INDEX,
               display: 'flex',
               flexDirection: 'column',
               background: '#fff',
@@ -289,12 +292,14 @@ export default function SubjectSelect({
                   )
                 }
                 const selected = r.value === value
+                const selectable = isLeafSubject(tree, r.value)
                 return (
                   <div
                     key={`${i}-${r.parent ?? ''}-${r.value}`}
                     data-row={i}
                     role="option"
                     aria-selected={selected}
+                    aria-disabled={!selectable}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => choose(r.value)}
                     style={{
@@ -307,7 +312,7 @@ export default function SubjectSelect({
                       fontSize: r.level === 1 ? '0.84rem' : undefined,
                       color: r.context ? '#94a3b8' : undefined,
                       background: i === active ? '#e0f2fe' : undefined,
-                      cursor: 'pointer',
+                      cursor: selectable ? 'pointer' : 'default',
                     }}
                   >
                     {r.level === 1 && (

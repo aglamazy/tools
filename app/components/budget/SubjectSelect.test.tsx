@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import SubjectSelect from './SubjectSelect'
+import {
+  BUDGET_FULL_SCREEN_PANEL_Z_INDEX,
+  BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX,
+  SUBJECT_SELECT_POPOVER_Z_INDEX,
+} from './layers'
 import type { Category } from '@/app/types/category'
 
 const categories = [
@@ -12,6 +17,11 @@ const render = (value: string) =>
   renderToStaticMarkup(<SubjectSelect value={value} amount={-10} categories={categories} onChange={() => {}} />)
 
 describe('SubjectSelect closed control (aglamazo#469)', () => {
+  it('portals above full-screen budget hosts instead of under their panels', () => {
+    expect(SUBJECT_SELECT_POPOVER_Z_INDEX).toBeGreaterThan(BUDGET_FULL_SCREEN_PANEL_Z_INDEX)
+    expect(SUBJECT_SELECT_POPOVER_Z_INDEX).toBeGreaterThan(BUDGET_FULL_SCREEN_TOOLBAR_Z_INDEX)
+  })
+
   it('a child value shows "Parent › Child", the parent looked up by name', () => {
     const html = render('דלק')
     expect(html).toContain('רכב › ')

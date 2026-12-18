@@ -111,6 +111,11 @@ export default function ExpenseMatchCell({ transaction, linkedDoc, claudeApiKey,
     setStatus('searching')
     setErrorMsg('')
     setCheckedCandidates([])
+    if (!transaction.syncId) {
+      setErrorMsg('לתנועה חסר מזהה סנכרון — לא ניתן לקשר מסמך בבטחה')
+      setStatus('error')
+      return
+    }
     if (!claudeApiKey) {
       console.error('[ExpenseMatch] No Claude API key set — cannot verify/extract receipts')
       setErrorMsg('חסר מפתח Anthropic בהגדרות — נדרש לאימות וחילוץ הקבלה')
@@ -170,6 +175,11 @@ export default function ExpenseMatchCell({ transaction, linkedDoc, claudeApiKey,
   const handleUpload = async (file: File) => {
     setStatus('uploading')
     setErrorMsg('')
+    if (!transaction.syncId) {
+      setErrorMsg('לתנועה חסר מזהה סנכרון — לא ניתן לקשר מסמך בבטחה')
+      setStatus('error')
+      return
+    }
     const isPdf = file.type === 'application/pdf'
     const isImage = file.type.startsWith('image/')
     if (!isPdf && !isImage) {
