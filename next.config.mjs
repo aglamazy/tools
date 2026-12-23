@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Next writes its own rules for AI agents into AGENTS.md / CLAUDE.md on
+  // `next dev`, and our lanes read those files as rules. Keep it out (F49).
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+
   // ~/develop/Aglamaz (the parent dir, Aglamaz-Libs' own repo root) has
   // acquired its own package.json/package-lock.json — Turbopack's
   // multi-lockfile auto-detection was climbing up and picking THAT as the
