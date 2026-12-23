@@ -21,7 +21,6 @@ export type TextResult = { text: string; error?: string }
 
 export async function classifyLeads(query: string, descriptions: string[]): Promise<TextResult> {
   const result = await getLLMClient('gemini').chat({
-    apiKey: process.env.GEMINI_API_KEY,
     system: `You classify leads/items by relevance to a user's search.
 You are given foundation/scholarship names with metadata (notes, tags, URLs, addresses).
 Use ALL available signals — the name, URL domain, notes, tags — to infer what each foundation supports.
@@ -66,7 +65,6 @@ Return ONLY the closing text (2-3 lines including the name).`
 
 export async function writeLetterSection(input: LetterInput): Promise<TextResult> {
   const result = await getLLMClient('gemini').chat({
-    apiKey: process.env.GEMINI_API_KEY,
     system: 'You write formal application letters. Return only the requested text, no labels or markdown.',
     messages: [{ role: 'user', content: letterPrompt(input) }],
     maxTokens: 1000,

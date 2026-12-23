@@ -36,8 +36,17 @@ export class GeminiClient implements LLMClient {
 
   async chatWithTools(options: LLMChatWithToolsOptions): Promise<LLMResultWithTools> {
     const { tools: fnTools, ...rest } = options
+    // Resolve the key here and stop when there is none. Left to itself the
+    // library goes on to NEXT_PUBLIC_GEMINI_API_KEY, which hides a missing
+    // server key behind a public one.
+    const apiKey = options.apiKey?.trim() || process.env.GEMINI_API_KEY?.trim()
+    if (!apiKey) {
+      console.error('[LLM/Gemini] GEMINI_API_KEY is not set on the server')
+      return { text: '', error: 'חסר מפתח Gemini API' }
+    }
     const response = await this.client.chat({
       ...rest,
+      apiKey,
       tools: fnTools?.map(t => ({ name: t.name, description: t.description, parameters: t.parameters })),
     })
 
