@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Modal from '@/app/components/Modal'
-import { getLLMClient } from '@/app/services/llm'
+import { writeLetterSection } from '@/app/services/aiAssist/client'
 import { taskSubjectStore } from '@/app/stores/taskSubjectStore'
 import type { ApplicationProfile } from '@/app/types/subject'
 import { LANGUAGE_LABELS } from '@/app/types/subject'
@@ -24,6 +24,7 @@ export default function ComposeApplicationModal({ task, subjectName, onClose }: 
   const [closing, setClosing] = useState('')
   const [generating, setGenerating] = useState<Section | null>(null)
   const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const ext = task?.ext?.kind === 'lead' ? task.ext : null
 
@@ -69,38 +70,22 @@ export default function ComposeApplicationModal({ task, subjectName, onClose }: 
   const generateSection = async (section: Section) => {
     if (!profile) return
     setGenerating(section)
-    const llm = getLLMClient('gemini')
-    const lang = LANGUAGE_LABELS[language] || language
-    const leadCtx = getLeadContext()
-
-    let prompt = ''
-    if (section === 'opening') {
-      prompt = `Write ONLY the opening paragraph of a formal application letter in ${lang}.
-The applicant (${profile.fullName}) is applying to: ${task?.title}.
-Context about the foundation/scholarship:
-${leadCtx}
-The applicant studies ${profile.fieldOfStudy} at ${profile.institution}.
-Write 2-3 sentences. Be specific to this foundation. No greeting line, no "Dear", just the opening paragraph.
-Return ONLY the paragraph text, no quotes or labels.`
-    } else if (section === 'body') {
-      prompt = `Translate and adapt the following CV/study description into a formal application letter body paragraph in ${lang}.
-Keep the content faithful but make it read naturally as part of a formal letter.
-Source text: "${profile.cvGist}"
-Return ONLY the translated paragraph text.`
-    } else {
-      prompt = `Write ONLY the closing of a formal application letter in ${lang}.
-Include a brief expression of gratitude and a formal sign-off appropriate for ${lang} culture.
-The applicant's name is ${profile.fullName}.
-Return ONLY the closing text (2-3 lines including the name).`
-    }
+    setNotice(null)
 
     try {
-      const result = await llm.chat({
-        system: 'You write formal application letters. Return only the requested text, no labels or markdown.',
-        messages: [{ role: 'user', content: prompt }],
-        maxTokens: 1000,
+      const result = await writeLetterSection({
+        section,
+        language: LANGUAGE_LABELS[language] || language,
+        fullName: profile.fullName ?? '',
+        taskTitle: task?.title ?? '',
+        leadContext: getLeadContext(),
+        fieldOfStudy: profile.fieldOfStudy ?? '',
+        institution: profile.institution ?? '',
+        cvGist: profile.cvGist ?? '',
       })
-      if (!result.error) {
+      if (result.error) {
+        setNotice(result.error)
+      } else {
         const text = result.text.trim()
         if (section === 'opening') setOpening(text)
         else if (section === 'body') setBody(text)
@@ -172,6 +157,12 @@ Return ONLY the closing text (2-3 lines including the name).`
               </button>
             </div>
           </div>
+
+          {notice && (
+            <div role="status" style={{ marginBottom: '0.5rem', color: '#92400e', fontSize: '0.85rem' }}>
+              ניסוח AI: {notice}
+            </div>
+          )}
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>טוען פרופיל...</div>

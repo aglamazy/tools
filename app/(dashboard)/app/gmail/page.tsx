@@ -21,7 +21,7 @@ import {
   type GmailLabel,
   type GmailFilter,
 } from '@/app/services/gmailService'
-import { generateArchiveQuery, extractEventDates } from '@/app/services/geminiService'
+import { generateArchiveQuery, extractEventDates } from '@/app/services/aiAssist/client'
 import Link from 'next/link'
 import { routes } from '@/app/config'
 
