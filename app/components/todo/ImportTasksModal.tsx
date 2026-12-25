@@ -4,7 +4,7 @@ import { useState, useRef } from 'react'
 import Modal from '@/app/components/Modal'
 import { todoStore, type EisenhowerQuadrant } from '@/app/stores/todoStore'
 import { parseDocxToLeads, type LeadEntry } from '@/app/services/scholarshipParserService'
-import { getLLMClient } from '@/app/services/llm'
+import { classifyLeads } from '@/app/services/aiAssist/client'
 import { appSettingsStore } from '@/app/stores/appSettingsStore'
 
 type ImportType = 'task-list' | 'leads'
@@ -113,27 +113,9 @@ export default function ImportTasksModal({ isOpen, onClose, onImported }: Props)
         return parts.join(' | ')
       })
 
-      const llm = getLLMClient('gemini')
-      const result = await llm.chat({
-        system: `You classify leads/items by relevance to a user's search.
-You are given foundation/scholarship names with metadata (notes, tags, URLs, addresses).
-Use ALL available signals — the name, URL domain, notes, tags — to infer what each foundation supports.
-For example: "Musik" in the name/URL → music-related. "PO" tag → project oriented. "IO" tag → instrument oriented.
+      const result = await classifyLeads(filterQuery, descriptions)
 
-For each item return: {"r": "relevant"|"unknown"|"rejected", "why": "brief reason (5-10 words)"}
-- "relevant" = likely matches based on available clues
-- "rejected" = clearly does NOT match (e.g. wrong field, in liquidation, not relevant note)
-- "unknown" = genuinely cannot tell from available info
-Bias toward "relevant" or "rejected" when there are clues. Use "unknown" sparingly.
-Return a JSON array of exactly ${descriptions.length} objects. No extra text.`,
-        messages: [{
-          role: 'user',
-          content: `Looking for: "${filterQuery}"\n\n${descriptions.map((d, i) => `${i + 1}. ${d}`).join('\n')}`,
-        }],
-        maxTokens: 4000,
-      })
-
-      if (result.error) { setError(`AI: ${result.error}`); setFiltering(false); return }
+      if (result.error) { setError(`סינון AI: ${result.error}`); setFiltering(false); return }
 
       let jsonStr = result.text.trim().replace(/^```json?\n?/, '').replace(/\n?```$/, '')
       const start = jsonStr.indexOf('[')
