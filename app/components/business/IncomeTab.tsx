@@ -12,7 +12,7 @@ import { getIdToken } from '@/app/services/firebaseAuthService'
 import { partnerStore, type Partner as Participant } from '@/app/stores/partnerStore'
 import { appSettingsStore, type AccountOwners } from '@/app/stores/appSettingsStore'
 import { getTransactionAttributedUid } from '@/app/utils/transactionAttribution'
-import { branding, siteUrl } from '@/app/config'
+import { receiptMailInput, renderBusinessMail } from '@/app/services/mail/businessMail'
 import ProjectEditModal from './ProjectEditModal'
 import IncomeReceiptCell from './IncomeReceiptCell'
 import IncomeFilters from './IncomeFilters'
@@ -512,41 +512,15 @@ export default function IncomeTab({ businessId }: IncomeTabProps) {
       }
 
       const docTypeLabel = profileVatType === 'authorized' ? 'חשבונית מס קבלה' : 'קבלה'
-      const subject = `${business.name} — ${docTypeLabel} #${transaction.ypayDoc.serialNumber}`
-      const html = `
-        <div dir="rtl" style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
-          <div style="background: linear-gradient(135deg, #059669, #10b981); padding: 1.5rem 2rem; border-radius: 0.75rem 0.75rem 0 0;">
-            <h1 style="margin: 0; color: white; font-size: 1.25rem; font-weight: 600;">${business.name}</h1>
-            <p style="margin: 0.25rem 0 0; color: #a7f3d0; font-size: 0.9rem;">${docTypeLabel} #${transaction.ypayDoc.serialNumber}</p>
-          </div>
-          <div style="border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 0.75rem 0.75rem; padding: 1.5rem 2rem; background: #ffffff;">
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 1rem;">
-              <tr>
-                <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">תאריך</td>
-                <td style="padding: 0.5rem 0; font-weight: 600;">${transaction.date}</td>
-              </tr>
-              <tr>
-                <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">תיאור</td>
-                <td style="padding: 0.5rem 0; font-weight: 600;">${transaction.description}</td>
-              </tr>
-              <tr>
-                <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">סכום</td>
-                <td style="padding: 0.5rem 0; font-weight: 700; font-size: 1.1rem; color: #059669;">₪${transaction.amount.toLocaleString()}</td>
-              </tr>
-            </table>
-            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 1rem 0;" />
-            <p style="color: #475569; font-size: 0.9rem; margin: 0;">מצורף: ${docTypeLabel}${attachments.length > 0 ? '' : ` — <a href="${transaction.ypayDoc.url}" style="color: #059669;">צפה במסמך</a>`}.</p>
-          </div>
-          <div style="text-align: center; padding: 1rem 0 0.5rem;">
-            <a href="${siteUrl}" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem;">
-              <strong style="color: #64748b;">${branding.name}</strong> — הראש השקט של העסק שלך
-            </a>
-          </div>
-        </div>
-      `
+      const mail = renderBusinessMail(receiptMailInput('yaakov.aglamaz@gmail.com', {
+        businessName: business.name, documentLabel: docTypeLabel,
+        serialNumber: transaction.ypayDoc.serialNumber, date: transaction.date,
+        description: transaction.description || '', amount: transaction.amount,
+        pdfAttached: attachments.length > 0, documentUrl: transaction.ypayDoc.url,
+      }))
 
       // TODO: remove hardcoded email after testing
-      const result = await sendEmail('yaakov.aglamaz@gmail.com', subject, html, attachments)
+      const result = await sendEmail(mail.to, mail.subject, mail.html, attachments, mail.text)
       if (result.success) {
         setStatusMessage('המסמך נשלח בהצלחה')
       } else {

@@ -44,4 +44,4 @@ if [ -n "$TOKEN" ]; then
     "ssh://git@github.com/"
 fi
 
-npm install
+npm ci

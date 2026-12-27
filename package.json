@@ -1,6 +1,6 @@
 {
   "name": "finance",
-  "version": "26.12.5",
+  "version": "26.12.6",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
@@ -11,6 +11,8 @@
     "start": "next start -p 3100",
     "lint": "eslint app",
     "test": "vitest run",
+    "mail:preview": "node scripts/preview-business-mail.mjs",
+    "mail:test-browser": "node scripts/check-mail-browser.mjs",
     "prepare": "husky",
     "pre-deploy": "node scripts/pre-deploy.mjs"
   },
@@ -22,6 +24,7 @@
     "@opentelemetry/api": "^1.9.0",
     "@tinymce/tinymce-react": "^6.3.0",
     "@vercel/analytics": "^1.5.0",
+    "agents-mail": "github:aglamazy/agents-mail#4194f45dd2e176e591def80c8818b8fd2a55d5b5",
     "agents-ai": "github:aglamazy/agents-ai#v26.9.0",
     "agents-backoffice": "github:aglamazy/agents-backoffice#v26.12.1",
     "agents-models": "github:aglamazy/agents-models#v26.8.8",

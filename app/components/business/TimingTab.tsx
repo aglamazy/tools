@@ -37,7 +37,7 @@ import {
   getWeekDates,
   getMonthDates,
 } from '@/app/lib/dateUtils'
-import { branding, siteUrl } from '@/app/config'
+import { hoursMailInput, renderBusinessMail } from '@/app/services/mail/businessMail'
 
 type TimingTabProps = {
   businessId: string
@@ -694,6 +694,15 @@ export default function TimingTab({ businessId }: TimingTabProps) {
   }
 
   const handleEmailReport = async (projectName: string, projectEntries: WeekEntry[]) => {
+    try {
+      await emailReport(projectName, projectEntries)
+    } catch (error) {
+      console.error('[Timing] Email report failed:', error)
+      setInvoiceError(error instanceof Error ? error.message : 'שליחת דוח השעות נכשלה')
+    }
+  }
+
+  const emailReport = async (projectName: string, projectEntries: WeekEntry[]) => {
     if (!business) return
     const project = projects.find(p => p.name === projectName)
     if (!project?.contactEmail) {
@@ -741,50 +750,17 @@ export default function TimingTab({ businessId }: TimingTabProps) {
 
     const totalHours = projectEntries.reduce((sum, e) => sum + e.hours, 0)
     const businessName = business?.name || ''
-    const subject = `${businessName} — דוח שעות ${projectName} — ${monthName}`
     const invoiceUrl = invoiceDoc?.url?.replace('/document/view/', '/document/pdf/')
-    // Label per the actual doc that was issued (104 = חשבונית עסקה, 106 = חשבונית מס).
-    // Falls back to the current profile status when docType is missing.
-    const invoiceDocLabel = invoiceDoc?.docType === 106
-      ? 'חשבונית מס'
-      : invoiceDoc?.docType === 104
-        ? 'חשבונית עסקה'
+    const invoiceDocLabel = invoiceDoc?.docType === 106 ? 'חשבונית מס'
+      : invoiceDoc?.docType === 104 ? 'חשבונית עסקה'
         : (profileVatType === 'authorized' ? 'חשבונית מס' : 'חשבונית עסקה')
-    const html = `
-      <div dir="rtl" style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
-        <div style="background: linear-gradient(135deg, #1e40af, #3b82f6); padding: 1.5rem 2rem; border-radius: 0.75rem 0.75rem 0 0;">
-          <h1 style="margin: 0; color: white; font-size: 1.25rem; font-weight: 600;">${businessName}</h1>
-          <p style="margin: 0.25rem 0 0; color: #bfdbfe; font-size: 0.9rem;">דוח שעות — ${monthName}</p>
-        </div>
-        <div style="border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 0.75rem 0.75rem; padding: 1.5rem 2rem; background: #ffffff;">
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 1rem;">
-            <tr>
-              <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">פרויקט</td>
-              <td style="padding: 0.5rem 0; font-weight: 600; font-size: 0.95rem;">${projectName}</td>
-            </tr>
-            <tr>
-              <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">סה״כ שעות</td>
-              <td style="padding: 0.5rem 0; font-weight: 700; font-size: 1.1rem; color: #1e40af;">${totalHours.toFixed(2)}</td>
-            </tr>
-            ${invoiceDoc ? `
-            <tr>
-              <td style="padding: 0.5rem 0; color: #64748b; font-size: 0.9rem;">${invoiceDocLabel}</td>
-              <td style="padding: 0.5rem 0; font-weight: 600;">#${invoiceDoc.serialNumber}${invoicePdfAttached ? ' (מצורפת)' : ` — <a href="${invoiceUrl}" style="color: #2563eb;">צפה בחשבונית</a>`}</td>
-            </tr>` : ''}
-          </table>
-          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 1rem 0;" />
-          <p style="color: #475569; font-size: 0.9rem; margin: 0;">מצורפים: דוח שעות מפורט${invoicePdfAttached ? ` + ${invoiceDocLabel}` : ''}.</p>
-        </div>
-        <div style="text-align: center; padding: 1rem 0 0.5rem;">
-          <a href="${siteUrl}" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem;">
-            <strong style="color: #64748b;">${branding.name}</strong> — הראש השקט של העסק שלך
-          </a>
-        </div>
-      </div>
-    `
+    const mail = renderBusinessMail(hoursMailInput('yaakov.aglamaz@gmail.com', {
+      businessName, projectName, monthName, totalHours, invoiceLabel: invoiceDocLabel,
+      invoiceNumber: invoiceDoc?.serialNumber, invoiceUrl, invoicePdfAttached,
+    }))
 
     // TODO: remove hardcoded email after testing
-    const result = await sendEmail('yaakov.aglamaz@gmail.com', subject, html, attachments)
+    const result = await sendEmail(mail.to, mail.subject, mail.html, attachments, mail.text)
     if (result.success) {
       setInvoiceError(`המייל נשלח בהצלחה ל-yaakov.aglamaz@gmail.com`)
     } else {

@@ -4,6 +4,7 @@
  */
 
 import { getAccessToken, hasGoogleAccess, requestGoogleAccess } from '@/app/services/googleTokenService'
+import { VARIANT } from '@/app/config/variants'
 
 const GMAIL_API_BASE = 'https://www.googleapis.com/gmail/v1/users/me'
 
@@ -619,47 +620,15 @@ export async function sendEmail(
   subject: string,
   htmlBody: string,
   attachments?: EmailAttachment[],
+  textBody = '',
 ): Promise<{ success: boolean; error?: string }> {
+  // The business mails belong to Aglamazo only; Saliko never sends them.
+  if (VARIANT === 'saliko') return { success: false, error: 'שליחת מיילים אינה זמינה באתר הזה' }
   try {
     const token = await getToken()
 
-    const boundary = `bndry_${Math.random().toString(36).slice(2)}`
-    const encodedSubject = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`
-
-    let rawEmail: string
-    if (attachments && attachments.length > 0) {
-      const parts = [
-        `To: ${to}`,
-        `Subject: ${encodedSubject}`,
-        'MIME-Version: 1.0',
-        `Content-Type: multipart/mixed; boundary="${boundary}"`,
-        '',
-        `--${boundary}`,
-        'Content-Type: text/html; charset=UTF-8',
-        '',
-        htmlBody,
-      ]
-      for (const att of attachments) {
-        parts.push(
-          `--${boundary}`,
-          `Content-Type: ${att.mimeType}; name="${att.filename}"`,
-          'Content-Transfer-Encoding: base64',
-          `Content-Disposition: attachment; filename="${att.filename}"`,
-          '',
-          att.base64,
-        )
-      }
-      parts.push(`--${boundary}--`, '')
-      rawEmail = parts.join('\r\n')
-    } else {
-      rawEmail = [
-        `To: ${to}`,
-        `Subject: ${encodedSubject}`,
-        'Content-Type: text/html; charset=UTF-8',
-        '',
-        htmlBody,
-      ].join('\r\n')
-    }
+    const { buildMimeEmail } = await import('./mail/mime')
+    const rawEmail = buildMimeEmail(to, subject, htmlBody, textBody, attachments)
 
     const encoded = btoa(unescape(encodeURIComponent(rawEmail)))
       .replace(/\+/g, '-')

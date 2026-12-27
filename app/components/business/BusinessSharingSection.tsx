@@ -39,8 +39,8 @@ import {
 } from '@/app/services/sharedBusinessSyncService'
 import type { Business } from '@/app/db/financeDB'
 import { refreshIdToken, subscribeToAuthState } from '@/app/services/firebaseAuthService'
-import { sendEmail, hasGmailAccess } from '@/app/services/gmailService'
-import { branding } from '@/app/config'
+import { assertMailRecipient, businessInviteLink } from '@/app/services/mail/businessMail'
+import SendInvitationButton from './SendInvitationButton'
 
 type Props = {
   business: Business
@@ -204,6 +204,12 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
   }
 
   const handleAddPartnerAndInvite = async () => {
+    try {
+      assertMailRecipient(email.trim())
+    } catch (error) {
+      setStatus({ type: 'error', message: error instanceof Error ? error.message : 'כתובת מייל לא תקינה' })
+      return
+    }
     if (!email.trim()) {
       setStatus({ type: 'error', message: 'נדרש אימייל' })
       return
@@ -252,7 +258,7 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
         await saveSharedPassword(business.syncId, sharePassword)
       }
 
-      const link = `${window.location.origin}/share-invite?id=${result.invitationId}`
+      const link = businessInviteLink(result.invitationId)
       setInviteLink(link)
       setPendingEmail({ to: email.trim(), businessName: business.name, kind: 'first' })
 
@@ -277,7 +283,7 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
         setStatus({ type: 'error', message: result.error || 'שגיאה' })
         return
       }
-      const link = `${window.location.origin}/share-invite?id=${result.invitationId}`
+      const link = businessInviteLink(result.invitationId)
       setInviteLink(link)
       setPendingEmail({ to: partner.email, businessName: partner.businessName, kind: 'reconnect' })
       setStatus({ type: 'success', message: 'קישור חדש נוצר. ניתן להעתיק או לשלוח במייל.' })
@@ -288,7 +294,7 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
   }
 
   const handleCopyInvitationLink = async (inv: BusinessShareInvitation) => {
-    const link = `${window.location.origin}/share-invite?id=${inv.id}`
+    const link = businessInviteLink(inv.id)
     try {
       await navigator.clipboard.writeText(link)
       setInviteLink(link)
@@ -343,52 +349,6 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
     } finally {
       setLoading(false)
     }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Email helper
-  // ---------------------------------------------------------------------------
-
-  const handleSendPendingEmail = async () => {
-    if (!pendingEmail || !inviteLink) return
-    setLoading(true)
-    try {
-      await sendInviteEmail(pendingEmail.to, pendingEmail.businessName, inviteLink, pendingEmail.kind)
-      setStatus({ type: 'success', message: `נשלח במייל ל-${pendingEmail.to}` })
-      setPendingEmail(null)
-    } catch (err: any) {
-      setStatus({ type: 'error', message: `שליחת מייל נכשלה: ${err?.message || 'שגיאה'}` })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const sendInviteEmail = async (
-    toEmail: string,
-    businessName: string,
-    link: string,
-    kind: 'first' | 'reconnect',
-  ) => {
-    const canSendEmail = await hasGmailAccess()
-    if (!canSendEmail) return
-    const subject = kind === 'first'
-      ? `הזמנה לשיתוף עסק — ${businessName}`
-      : `קישור התחברות מחדש — ${businessName}`
-    const heading = kind === 'first' ? 'הוזמנת לשיתוף עסק' : 'קישור התחברות מחדש'
-    const body = kind === 'first'
-      ? `הוזמנת לשתף את העסק <strong>${businessName}</strong> באפליקציית ${branding.name}.`
-      : `נוצר קישור התחברות חדש לעסק <strong>${businessName}</strong>.`
-    const cta = kind === 'first' ? 'קבל הזמנה' : 'התחבר מחדש'
-    await sendEmail(
-      toEmail,
-      subject,
-      `<div dir="rtl" style="font-family: sans-serif; max-width: 500px;">
-        <h2>${heading}</h2>
-        <p>${body}</p>
-        <p>לחץ על הקישור כדי לבצע את הפעולה ולהזין את סיסמת השיתוף:</p>
-        <p><a href="${link}" style="display: inline-block; padding: 0.75rem 1.5rem; background: #3b82f6; color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 600;">${cta}</a></p>
-      </div>`,
-    )
   }
 
   // ---------------------------------------------------------------------------
@@ -827,6 +787,7 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <input
               type="email"
+              maxLength={254}
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="אימייל של השותף"
@@ -835,6 +796,7 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
             <input
               type="text"
               value={displayName}
+              maxLength={80}
               onChange={e => setDisplayName(e.target.value)}
               placeholder="שם להצגה (לא חובה)"
               style={{ flex: '2 1 160px', padding: '0.5rem', borderRadius: '0.375rem', border: '1px solid #d1d5db', fontSize: '0.9rem' }}
@@ -908,11 +870,8 @@ export default function BusinessSharingSection({ business, ownerLabel, ownerShar
             </div>
             {pendingEmail && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <button
-                  onClick={() => void handleSendPendingEmail()}
-                  disabled={loading}
-                  style={{ padding: '0.55rem 1rem', fontSize: '0.9rem', border: '1px solid #93c5fd', borderRadius: '0.375rem', background: '#3b82f6', color: 'white', cursor: 'pointer', fontWeight: 600 }}
-                >📧 שלח במייל</button>
+                <SendInvitationButton pending={pendingEmail} link={inviteLink} loading={loading}
+                  onLoading={setLoading} onStatus={setStatus} onSent={() => setPendingEmail(null)} />
                 <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
                   השליחה משתמשת בהרשאת Gmail שכבר נתת בכניסה — לא תידרש לאשר שוב.
                 </div>
