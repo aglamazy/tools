@@ -29,7 +29,7 @@ try {
     await writeFile(resolve(output, `${name}.html`), mail.html, { mode: 0o644 })
     await writeFile(resolve(output, `${name}.txt`), mail.text, { mode: 0o644 })
   }
-  console.log(`Four primary mails plus six variants (HTML and text) written to ${output}; checkMail: ${Object.keys(samples).length}/${Object.keys(samples).length} passed.`)
+  console.log(`Four primary mails plus seven variants (HTML and text) written to ${output}; checkMail: ${Object.keys(samples).length}/${Object.keys(samples).length} passed.`)
 } finally {
   await server.close()
 }

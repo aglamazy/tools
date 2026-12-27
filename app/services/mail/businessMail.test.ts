@@ -83,6 +83,16 @@ describe('business mail rendering', () => {
     expect(hoursMailInput('a@example.com', { businessName: 'עסק', projectName: 'פרויקט', monthName: 'דצמבר', totalHours: 1, invoiceLabel: 'חשבונית מס', invoicePdfAttached: false, invoiceUrl: url }).content.button?.url).toBe(url)
   })
 
+  it.each([[120, '₪120'], [1240.5, '₪1,240.50'], [1240.55, '₪1,240.55'], [0.1, '₪0.10'], [99.999, '₪100']])('writes the amount %s as %s in the facts, preview and both parts', async (amount, expected) => {
+    const { receiptMailInput, renderBusinessMail } = await import('./businessMail')
+    const input = receiptMailInput('a@example.com', { businessName: 'עסק', documentLabel: 'קבלה', serialNumber: '1', date: '2026-12-01', description: '', amount, pdfAttached: true })
+    expect(input.content.facts?.[0].value).toBe(expected)
+    expect(input.content.preview).toContain(`סכום: ${expected}.`)
+    const mail = renderBusinessMail(input)
+    expect(mail.html).toContain(expected)
+    expect(mail.text).toContain(expected)
+  })
+
   it('refuses localhost mail and missing settings', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3100')
     const { invitationMailInput, renderBusinessMail } = await import('./businessMail')

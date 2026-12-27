@@ -24,6 +24,12 @@ const footer = (reason: string) => `המייל נשלח דרך ${branding.name} 
 const documentNumber = (value?: string) => value && /^\d{1,20}$/.test(value) ? value : undefined
 const reportPeriod = (value: string) => new RegExp(`^(${MONTH_NAMES_HE.join('|')}) [12]\\d{3}$`).test(value) ? value : undefined
 
+/** Whole amounts have no decimals; an amount with agorot always shows two. */
+function displayAmount(value: number): string {
+  const agorot = Math.round(value * 100) % 100 !== 0
+  return value.toLocaleString('he-IL', { minimumFractionDigits: agorot ? 2 : 0, maximumFractionDigits: agorot ? 2 : 0 })
+}
+
 function displayDate(value: string): string | undefined {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
   const date = new Date(`${value}T00:00:00Z`)
@@ -67,7 +73,7 @@ export function receiptMailInput(to: string, data: ReceiptMailData): MailInput {
   const label = data.documentLabel === 'חשבונית מס קבלה' ? 'חשבונית מס קבלה' : 'קבלה'
   const title = `${label}${number ? ` מספר ${number}` : ''}`
   const delivery = data.pdfAttached ? 'המסמך מצורף כקובץ PDF.' : data.documentUrl ? 'אפשר לפתוח את המסמך באמצעות הכפתור.' : 'לקבלת עותק אפשר להשיב לשולח.'
-  const amount = `₪${data.amount.toLocaleString('he-IL')}`
+  const amount = `₪${displayAmount(data.amount)}`
   return {
     to, subject: title, shape: shape('done'),
     content: {
