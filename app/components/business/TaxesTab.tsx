@@ -14,7 +14,7 @@ import RentalSummaryTable from './TaxRentalSummary'
 import HouseholdIncomeSummary from './TaxHouseholdSummary'
 import { SelfEmployedBTLSection, SelfEmployedIncomeTaxSection, type BTLRates, type IncomeTaxStep } from './TaxSelfEmployedSections'
 import TaxVatSection from './TaxVatSection'
-import { getTaxProfile, type TaxProfile } from '@/app/components/TaxProfileSection'
+import { authorizedVatStartDate, getTaxProfile, type TaxProfile } from '@/app/components/TaxProfileSection'
 import TaxesMemberSettings from './TaxesMemberSettings'
 import SelfEmployedSummaryTable from './TaxSelfEmployedSummaryTable'
 import { HEBREW_MONTHS, cellStyle, tHeaderStyle, fmt } from './taxSharedStyles'
@@ -513,10 +513,8 @@ function AnnualSummarySubTab() {
         if (hasDocs) sections.push({ id: 'employee', label: 'שכיר' })
         if (nonRentalBiz.length > 0) sections.push({ id: 'selfEmployed', label: 'עצמאי' })
         if (rentalBiz.length > 0) sections.push({ id: 'rental', label: 'השכרת דירה' })
-        const showVat =
-          taxProfile.vatType === 'authorized' &&
-          !!taxProfile.vatConversion?.effectiveDate &&
-          nonRentalBiz.length > 0
+        const vatStartDate = authorizedVatStartDate(taxProfile)
+        const showVat = !!vatStartDate && nonRentalBiz.length > 0
         if (showVat) sections.push({ id: 'vat', label: 'מקדמות מס הכנסה ומע״מ' })
         if (sections.length === 0) return <p style={{ color: '#94a3b8', textAlign: 'center' }}>אין נתונים לשנה זו</p>
 
@@ -670,9 +668,9 @@ function SummarySections({ sections, filteredDocs, nonRentalBusinesses, rentalBu
         </>
       )}
 
-      {activeSection === 'vat' && taxProfile?.vatConversion?.effectiveDate && personUid && (
+      {activeSection === 'vat' && taxProfile && authorizedVatStartDate(taxProfile) && personUid && (
         <TaxVatSection
-          effectiveDate={taxProfile.vatConversion.effectiveDate}
+          effectiveDate={authorizedVatStartDate(taxProfile)!}
           personUid={personUid}
           vatReportPeriod={taxProfile.vatReportPeriod ?? 2}
           businesses={nonRentalBusinesses}
@@ -765,4 +763,3 @@ function fileToBase64(file: File): Promise<string> {
     reader.readAsDataURL(file)
   })
 }
-

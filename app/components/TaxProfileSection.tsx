@@ -5,6 +5,7 @@ import { db } from '@/app/db/financeDB'
 import Modal from '@/app/components/Modal'
 import { LocaleDateInput } from '@/app/components/LocaleInputs'
 import { formatDisplayDate } from '@/app/lib/dateUtils'
+import VatStatusTable from './VatStatusTable'
 import { uploadTaxDocument } from '@/app/services/googleDriveService'
 import { getAccessToken } from '@/app/services/googleTokenService'
 import { getUser } from '@/app/stores/authStore'
@@ -16,6 +17,17 @@ export type VatConversion = {
   from: 'exempt' | 'authorized'
   to: 'exempt' | 'authorized'
   effectiveDate: string // YYYY-MM-DD
+  certificateDriveFileId?: string
+  certificateDriveWebViewLink?: string
+  certificateFileName?: string
+  recordedAt: string // ISO timestamp
+}
+
+/** A dated VAT status. Unlike the legacy single conversion record, this keeps
+ * the complete status history so each transaction can use its real status. */
+export type VatStatus = {
+  type: 'exempt' | 'authorized'
+  startDate: string // YYYY-MM-DD
   certificateDriveFileId?: string
   certificateDriveWebViewLink?: string
   certificateFileName?: string
@@ -82,6 +94,7 @@ export type TaxProfile = {
   incomeTaxAdvancePeriod?: 1 | 2
   vatReportPeriod?: 1 | 2 // 1=חודשי, 2=דו-חודשי — VAT (מע״מ) reporting cadence for authorized dealer
   taxOrder?: number
+  vatStatuses?: VatStatus[]
   vatConversion?: VatConversion
 }
 
@@ -94,10 +107,24 @@ export type TaxProfile = {
  * back to the plain current vatType when no conversion is on record.
  */
 export function vatTypeForDate(profile: TaxProfile, transactionDate: string): 'exempt' | 'authorized' | undefined {
+  const normalized = normalizeDate(transactionDate) || transactionDate
+  const datedStatus = (profile.vatStatuses || [])
+    .filter(status => status.startDate <= normalized)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .at(-1)
+  if (datedStatus) return datedStatus.type
   const conversion = profile.vatConversion
   if (!conversion) return profile.vatType
-  const normalized = normalizeDate(transactionDate) || transactionDate
   return normalized >= conversion.effectiveDate ? conversion.to : conversion.from
+}
+
+/** Start date of the current authorized-dealer period, if one is recorded. */
+export function authorizedVatStartDate(profile: TaxProfile): string | undefined {
+  const latestStatus = [...(profile.vatStatuses || [])]
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .at(-1)
+  if (latestStatus) return latestStatus.type === 'authorized' ? latestStatus.startDate : undefined
+  return profile.vatType === 'authorized' ? profile.vatConversion?.effectiveDate : undefined
 }
 
 /**
@@ -200,7 +227,7 @@ function sharedVatProfileKey(syncId: string): string {
  */
 export async function resolveBusinessVatProfile(ownerUid: string | undefined, syncId?: string): Promise<TaxProfile> {
   const profile = await getTaxProfile(ownerUid)
-  if (!profile.vatType && !profile.vatConversion && syncId) {
+  if (!profile.vatType && !profile.vatConversion && !profile.vatStatuses?.length && syncId) {
     const shared = await db.appSettings.where('key').equals(sharedVatProfileKey(syncId)).first()
     if (shared?.value) return shared.value as TaxProfile
   }
@@ -300,8 +327,20 @@ export default function TaxProfileSection({ userId, memberLabel }: TaxProfileSec
         certificateFileName = conversionFile.name
       }
 
-      // Only record a conversion if this is a change (not initial setup).
-      const nextProfile: TaxProfile = { ...profile, vatType: toType }
+      // Keep every status, including the first one, with its effective date.
+      // `vatConversion` remains for profiles saved before status history existed.
+      const nextProfile: TaxProfile = {
+        ...profile,
+        vatType: toType,
+        vatStatuses: [...(profile.vatStatuses || []), {
+          type: toType,
+          startDate: conversionDate,
+          certificateDriveFileId,
+          certificateDriveWebViewLink,
+          certificateFileName,
+          recordedAt: new Date().toISOString(),
+        }].sort((a, b) => a.startDate.localeCompare(b.startDate)),
+      }
       if (fromType) {
         nextProfile.vatConversion = {
           from: fromType,
@@ -538,37 +577,7 @@ export default function TaxProfileSection({ userId, memberLabel }: TaxProfileSec
               {profile.vatType ? 'שינוי מעמד' : 'הגדר סוג עוסק'}
             </button>
           </div>
-          {profile.vatConversion && (
-            <div style={{
-              marginTop: '0.5rem',
-              padding: '0.5rem 0.75rem',
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '0.5rem',
-              fontSize: '0.8rem',
-              color: '#334155',
-              display: 'flex',
-              gap: '0.75rem',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}>
-              <span>
-                הומר מ-{profile.vatConversion.from === 'exempt' ? 'עוסק פטור' : 'עוסק מורשה'}
-                {' '}ל-{profile.vatConversion.to === 'authorized' ? 'עוסק מורשה' : 'עוסק פטור'}
-                {' '}בתאריך {formatDisplayDate(profile.vatConversion.effectiveDate)}
-              </span>
-              {profile.vatConversion.certificateDriveWebViewLink && (
-                <a
-                  href={profile.vatConversion.certificateDriveWebViewLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: '#1e40af', textDecoration: 'underline' }}
-                >
-                  תעודה: {profile.vatConversion.certificateFileName || 'פתח'}
-                </a>
-              )}
-            </div>
-          )}
+          {!!profile.vatStatuses?.length && <VatStatusTable statuses={profile.vatStatuses} />}
           {profile.vatType === 'authorized' && (
             <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.85rem', flexWrap: 'wrap' }}>
               <span style={{ color: '#64748b' }}>תקופת דיווח מע״מ:</span>

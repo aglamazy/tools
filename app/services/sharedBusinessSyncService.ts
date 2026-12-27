@@ -258,12 +258,15 @@ async function exportBusinessData(businessSyncId: string): Promise<BackupData | 
     // tax data), and vatConversion itself carries certificateDriveFileId /
     // certificateDriveWebViewLink / certificateFileName — a Drive link to the
     // owner's VAT certificate PDF. None of that may reach a partner; only
-    // from/to/effectiveDate are needed to date-resolve the VAT status.
+    // status type/start dates are needed to date-resolve the VAT status.
     sharedOwnerVatProfile: await (async () => {
       const profile = await getTaxProfile(business.userId)
       const c = profile.vatConversion
       return {
         vatType: profile.vatType,
+        ...(profile.vatStatuses?.length ? {
+          vatStatuses: profile.vatStatuses.map(({ type, startDate }) => ({ type, startDate })),
+        } : {}),
         ...(c ? { vatConversion: { from: c.from, to: c.to, effectiveDate: c.effectiveDate } } : {}),
       }
     })(),
