@@ -135,7 +135,7 @@ function seedHousehold() {
   fake.seed('appChatHistory/owner1', {})
   fake.seed('telegramChatHistory/member1', {})
   fake.seed('telegramLinks/1_2', { uid: 'owner1' })
-  fake.seed('telegramLinkCodes/ABC123', { uid: 'member1' })
+  fake.seed('telegramLinkCodes/CODE77', { uid: 'member1' })
   fake.seed('chatQueue/q1', { uid: 'owner1' })
   fake.seed('ypayPaymentLinks/cid1', { ownerUserId: 'owner1' })
   fake.seed('ypayPaymentLinks/cid2', { billingOwnerId: 'owner1' })
@@ -215,7 +215,7 @@ describe('runAccountDeletion', () => {
       'households/hh1', 'users/owner1', 'users/owner1/private/x', 'users/member1',
       'groceries/owner1', 'groceries/owner1/stores/shufersal/private/credentials', 'groceries/member1',
       'userTasks/owner1/items/i1', 'billingStatus/owner1', 'appChatHistory/owner1', 'telegramChatHistory/member1',
-      'telegramLinks/1_2', 'telegramLinkCodes/ABC123', 'chatQueue/q1',
+      'telegramLinks/1_2', 'telegramLinkCodes/CODE77', 'chatQueue/q1',
       'ypayPaymentLinks/cid1', 'ypayPaymentLinks/cid2', 'upayPaymentLinks/cid2',
       'ypayPaymentEvents/e1', 'ypayPaymentEvents/e2', 'upayPaymentEvents/e3',
       'invitations/inv1', 'invitations/inv2', 'businessPartners/bp1', 'businessAccessGrants/g1',

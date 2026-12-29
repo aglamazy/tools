@@ -31,7 +31,7 @@ Response: {"token": "<base64>:<base64>"}
 ```
 GET /v1/consumption/last-read
 Headers: x-access-token, x-app-id
-Response: [{"meterCount": 15826, "meterId": "000011043576", "read": 1634.49}]
+Response: [{"meterCount": <meter-count>, "meterId": "<meter-serial>", "read": 1234.5}]
 ```
 - `read` is cumulative m³, resolution 100 liters (0.1 m³ steps)
 
@@ -44,9 +44,9 @@ Response: [{"meterCount": 15826, "meterId": "000011043576", "read": 1634.49}]
 - `POST /v1/consumer/settings/monthlylimit/{limit}` — set monthly limit
 
 ### Meter info
-- Meter count: `15826`
-- Meter serial: `14717615`
-- Address: כפר יונה, גרניט 23
+- Meter count: `<meter-count>`
+- Meter serial: `<meter-serial>`
+- Address: <address>
 - Normal daily usage: ~0.8–1.0 m³
 
 ## Fix
@@ -73,9 +73,9 @@ Create `scripts/water-meter-poll.sh` (in the project repo):
 
 Example log output:
 ```csv
-2026-03-04T08:40:00+02:00,1634.49
-2026-03-04T08:50:00+02:00,1634.49
-2026-03-04T09:00:00+02:00,1634.59
+2026-03-04T08:40:00+02:00,1234.5
+2026-03-04T08:50:00+02:00,1234.5
+2026-03-04T09:00:00+02:00,1234.5
 ```
 
 ### 3. Install crontab entry
@@ -100,6 +100,6 @@ No UI or dev server needed. Verify with code-level checks only:
 - [ ] `scripts/water-meter-poll.sh` exists and is executable (`chmod +x`)
 - [ ] `~/.config/water-meter/config.env` exists with mode 600 (pre-created, just verify it's there)
 - [ ] Run `bash scripts/water-meter-poll.sh` manually — exit code 0
-- [ ] Check `~/.local/share/water-meter/readings.csv` contains a line with a timestamp and meter reading (e.g., `1634.49`)
+- [ ] Check `~/.local/share/water-meter/readings.csv` contains a line with a timestamp and meter reading (e.g., `1234.5`)
 - [ ] Run `crontab -l` and confirm the `water-meter-poll.sh` entry exists with `*/10 * * * *` schedule
 - [ ] Run the script a second time — CSV now has 2 lines (appended, not overwritten)

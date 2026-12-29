@@ -1,7 +1,7 @@
 # Class B — Summary
 
 **Run date:** 2026-05-18 (overnight autonomous via Chrome MCP)
-**Environment:** http://localhost:3101, dry-run ON, fresh root/local-auth-user session
+**Environment:** http://localhost:3101, dry-run ON, fresh test user session
 
 ## Totals
 

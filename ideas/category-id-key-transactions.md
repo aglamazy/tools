@@ -13,7 +13,7 @@ Same problem for `db.businessCategories` (the merchant → category learned
 auto-classify map) and for `subjectStore.classifications`.
 
 This has already bitten us twice in this session:
-1. The BTL system seeder renamed `ביטוח לאומי` → `ביטוח לאומי (yaakov)`
+1. The BTL system seeder renamed `ביטוח לאומי` → `ביטוח לאומי (member A)`
    and wiped months of classifications.
 2. The dynamic-option workaround in `/app/budget` emits labels based on the
    member's current display name. If the label changes (email → Hebrew name,
@@ -45,7 +45,7 @@ interface Transaction {
 ### 2. Synthetic tax categories get stable symbolic ids
 
 The dynamic tax options currently emit labels like
-`ביטוח לאומי (yaakov)`. Replace the label-based identity with a
+`ביטוח לאומי (member A)`. Replace the label-based identity with a
 uid-scoped symbolic id.
 
 ```
@@ -103,8 +103,8 @@ new symbolic ids:
 
 ```
 ביטוח לאומי                  → tax.btl.{current-user-uid}
-ביטוח לאומי (yaakov)         → tax.btl.{yaakov-uid}
-ביטוח לאומי (suzi)           → tax.btl.{suzi-uid}
+ביטוח לאומי (member A)         → tax.btl.{member-a-uid}
+ביטוח לאומי (member B)           → tax.btl.{member-b-uid}
 מקדמות מס הכנסה              → tax.incomeTaxAdvance.{current-user-uid}
 (etc.)
 ```

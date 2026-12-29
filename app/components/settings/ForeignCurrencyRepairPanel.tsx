@@ -16,7 +16,7 @@ type Props = {
  * statement/extract-xls-statement (a foreign-currency row's USD amount no
  * longer silently becomes its NIS amount). These are the two rows already
  * imported wrong before that fix: tx 1823 has a CONFIRMED real NIS amount
- * (607.21, read straight from 1473_08_2026.xlsx's settled table) so it's
+ * (607.21, read straight from the card statement's settled table) so it's
  * repaired in place; tx 1954 was imported from a "טרם נקלטו" (not yet
  * settled) row that has no NIS figure anywhere in the source document at
  * all — it's removed rather than guessed, and will reappear correctly once
@@ -62,7 +62,7 @@ export default function ForeignCurrencyRepairPanel({ onDone, onError }: Props) {
       <h2 style={{ margin: 0, fontSize: '1.05rem' }}>עסקת מט&quot;ח שנשמרה בדולר במקום בשקל (aglamazo#372)</h2>
       <p style={{ margin: '0.25rem 0 0', color: '#7f1d1d', fontSize: '0.9rem' }}>
         ANTHROPIC* CLAUDE SUB יובאה פעמיים בסכום הדולרי (200.00-) במקום סכום החיוב בשקלים.
-        שורה 1823 (07/2026): מתקן ל-607.21- ₪ — הערך המדויק אומת מול 1473_08_2026.xlsx.
+        שורה 1823 (07/2026): מתקן ל-607.21- ₪ — הערך המדויק אומת מול דוח הכרטיס.
         שורה 1954 (09/2026): מוסר — העסקה טרם נקלטה בפועל בדוח המקור ואין לה עדיין סכום שקלי
         אמיתי; תיקלט נכון בדוח הבא.
       </p>

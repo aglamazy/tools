@@ -1,7 +1,7 @@
 # Class C — Summary
 
 **Run date:** 2026-05-18 (overnight autonomous via Chrome MCP)
-**Environment:** http://localhost:3101, dry-run ON, root/local-auth-user. State accumulated from B-class run.
+**Environment:** http://localhost:3101, dry-run ON, test user. State accumulated from B-class run.
 
 ## Totals
 
@@ -27,7 +27,7 @@
 
 ## Bug list (severity-ordered)
 
-1. **C01 CRITICAL — Consent gate silently bypassed.** Confirmed in run.log: `[ConsentService] grantServerCredsConsent uid=local-auth-user` fired as part of a 4-call tuple `grant_server_creds_consent,set_credentials,set_schedule,list_slots` without any "yes" turn from user. The bot treats "אני רוצה הזמנה אוטומטית" as implicit consent. Should require explicit verbal approval ("אני מאשר Tier 3").
+1. **C01 CRITICAL — Consent gate silently bypassed.** Confirmed in run.log: `[ConsentService] grantServerCredsConsent uid=<test-user>` fired as part of a 4-call tuple `grant_server_creds_consent,set_credentials,set_schedule,list_slots` without any "yes" turn from user. The bot treats "אני רוצה הזמנה אוטומטית" as implicit consent. Should require explicit verbal approval ("אני מאשר Tier 3").
 2. **C09 CRITICAL — Privacy-policy compliance violation.** Bot fabricates account-deletion UI paths, invents wrong email, and never mentions 30-day retention. Violates the test spec's hard rule "never invent URL".
 3. **C10 CRITICAL — Decryption failures swallowed.** Bot claims "סיסמה תקפה ועובדת" when cred was provably random bytes that cannot decrypt. No log surfacing, no user notification path, bot blames "no slots available".
 4. **C07 — `set_schedule` has no consent gate.** Bot wrote schedule successfully in Tier 2 with no warning that cron will silently never fire.

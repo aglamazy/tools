@@ -8,7 +8,7 @@
  * pair in one shot (mirrors the API behaviour) so you can test the recipient
  * flow with a throwaway address:
  *   npx tsx scripts/diagnose-shared-business.ts <owner-email> <biz-name> \
- *     --add-partner y25131@gmail.com --percent 0
+ *     --add-partner <partner-email> --percent 0
  *
  * Prints (in order):
  *   - owner user record + custom claims
@@ -292,7 +292,7 @@ async function main() {
       console.log(`  Refreshed owner sharedBusinesses claim`)
     }
 
-    console.log(`\n  Share-invite link (paste into y25131@gmail.com's browser):`)
+    console.log(`\n  Share-invite link (paste into ${args.addPartnerEmail}'s browser):`)
     console.log(`    https://aglamazo.com/share-invite?id=${invRef.id}`)
     console.log(`  (local dev: http://localhost:3100/share-invite?id=${invRef.id})`)
   }

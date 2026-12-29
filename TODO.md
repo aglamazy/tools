@@ -42,7 +42,7 @@ Separate the application into 4 distinct flows, each with a clear purpose. All f
 **Implementation Details**:
 - Filters bank transactions by `date` field (matches selected month)
 - Shows credit card charges by `chargingDate` field
-- Detects paid charges by parsing card numbers from bank descriptions (e.g., "1473 - ישראכרט בע"מ")
+- Detects paid charges by parsing card numbers from bank descriptions (e.g., "4821 - ישראכרט בע"מ")
 - Only shows charges not yet appearing in bank transactions
 
 ---

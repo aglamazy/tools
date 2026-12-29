@@ -187,8 +187,8 @@
       ],
       "address": "c/o Franco Masina, Rechtsanwalt und Notar, Thunstrasse 24, CH-3005, Bern",
       "tags": [],
-      "status": "sent",
-      "notes": "Shiraz applied via post and got a scholarship",
+      "status": null,
+      "notes": null,
       "id": 11
     },
     {
@@ -214,7 +214,7 @@
       "links": [],
       "address": "c/o Mathis Zimmermann, Grossmünsterplatz 8 CH-8001, Zürich",
       "tags": [],
-      "status": "sent",
+      "status": null,
       "notes": null,
       "id": 13
     },
@@ -236,7 +236,7 @@
       "links": [],
       "address": "c/o Nievergelt & Stoehr Advokatur AG, Crappun 8 CH-7503, Samedan",
       "tags": [],
-      "status": "sent",
+      "status": null,
       "notes": null,
       "id": 15
     },
@@ -247,7 +247,7 @@
       "links": [],
       "address": "c/o Lilly Schär-Müller, Unterer Rebbergweg 27, 4153, Reinach BL",
       "tags": [],
-      "status": "sent",
+      "status": null,
       "notes": "Seems to be instrument focused",
       "id": 16
     },
@@ -675,7 +675,7 @@
       "links": [],
       "address": "c/o Thomas Villiger, Schlossbergstrasse 3, 4132, Muttenz",
       "tags": [],
-      "status": "sent",
+      "status": null,
       "notes": null,
       "id": 47
     },
@@ -774,7 +774,7 @@
       "links": [],
       "address": "c/o KAUFMANN, WUNDERLIN & PARTNER AG, Falknerstr. 35, CH-4001, Basel",
       "tags": [],
-      "status": "sent",
+      "status": null,
       "notes": null,
       "id": 54
     },
@@ -855,7 +855,7 @@
       "tags": [
         "JF"
       ],
-      "status": "sent",
+      "status": null,
       "notes": null,
       "id": 61
     },

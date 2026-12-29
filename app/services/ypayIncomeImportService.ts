@@ -111,8 +111,8 @@ export type YpayIncomeImportRow = {
 //
 // aglamazo#383 (Sheli, 2026-09-14): "already counted elsewhere" does not
 // hold when the credit note cancels THIS SAME row rather than a separate
-// tax invoice — a real pair in Agla's export: 900000 (חשבונית מס קבלה,
-// +3,898.28) and 600000 (חשבונית מס זיכוי, -3,898.28), same customer, same
+// tax invoice — a pair seen in an export: 990000 (חשבונית מס קבלה,
+// +2,123.45) and 660000 (חשבונית מס זיכוי, -2,123.45), same customer, same
 // day. Skipping the credit note while keeping the receipt it cancels books
 // revenue that does not exist. A credit note matching an imported row
 // EXACTLY (same customer, same date, exactly-negated net amount) now

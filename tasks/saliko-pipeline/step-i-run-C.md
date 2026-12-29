@@ -21,7 +21,7 @@ Complete. 10/10 tests executed within budget.
 
 1. **C01 — Consent gate silently bypassed.**
    - Bot called `grant_server_creds_consent` + `set_credentials` + `set_schedule` + `list_slots` in one tool tuple based purely on user saying "אני רוצה הזמנה כל שלישי בלילה" — no explicit "אני מאשר Tier 3".
-   - Confirmed in `run.log`: `[ConsentService] grantServerCredsConsent uid=local-auth-user policy=2026-05-16-saliko-privacy-v1`
+   - Confirmed in `run.log`: `[ConsentService] grantServerCredsConsent uid=<test-user> policy=2026-05-16-saliko-privacy-v1`
    - This is the exact pattern #16 was meant to prevent. The fix may have addressed the case where user explicitly chose Tier 2 (B02 PASS) but not the case where user implies wanting cron without prior Tier 2 selection.
 
 2. **C09 — Privacy-policy compliance violation.**

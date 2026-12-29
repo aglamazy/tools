@@ -12,7 +12,7 @@ import {
   type ExtractedRow,
 } from './pdfExtractionRows'
 
-// aglamazo#504 — the 10/09/26 card 1473 statement (4 pages, 18,947.38 =
+// aglamazo#504 — the 10/09/26 card 4821 statement (4 pages, 18,947.38 =
 // 3,766.93 + 15,180.45) prints the card number on page 1 only; prod 603274e
 // failed chunks 2/4 and 3/4 with 422 "no card number" on all 3 attempts.
 const row = (merchant: string, billAmount: number): ExtractedRow => ({
@@ -20,7 +20,7 @@ const row = (merchant: string, billAmount: number): ExtractedRow => ({
 })
 
 const page1: Extraction = {
-  kind: 'credit', cardNumber: '1473', billingDate: '10/09/2026', statementTotals: [],
+  kind: 'credit', cardNumber: '4821', billingDate: '10/09/2026', statementTotals: [],
   rows: [row('A', 1000), row('B', 766.93)],
 }
 const page2: Extraction = {
@@ -59,16 +59,16 @@ describe('card number printed on page 1 only (aglamazo#504)', () => {
   it('imports the whole statement and stores 18,947.38', async () => {
     const known = { cardNumber: page1.cardNumber }
     const chunks = [page1, ...[page2, page3, page4].map((p) => withKnownIdentifiers(p, known))]
-    expect(chunks.every((c) => c.cardNumber === '1473')).toBe(true)
+    expect(chunks.every((c) => c.cardNumber === '4821')).toBe(true)
 
     const merged = mergeExtractions(chunks)
     expect(reconcileCreditTotals(merged)).toBeNull()
 
     const parsed = parseCreditWithRegistry(toSheetRows(merged))
-    expect(parsed.cardNumber).toBe('1473')
-    await transactionStore.saveCreditCardData('1473', parsed.statement.payments, '2026-09-10', '09/2026', 'sep-1473')
+    expect(parsed.cardNumber).toBe('4821')
+    await transactionStore.saveCreditCardData('4821', parsed.statement.payments, '2026-09-10', '09/2026', 'sep-4821')
 
-    const stored = await db.transactions.where('type').equals('credit').and((t) => t.cardNumber === '1473').toArray()
+    const stored = await db.transactions.where('type').equals('credit').and((t) => t.cardNumber === '4821').toArray()
     expect(stored).toHaveLength(5)
     const total = Math.round(stored.reduce((s, t) => s + t.amount, 0) * 100) / 100
     expect(total).toBe(-18947.38)

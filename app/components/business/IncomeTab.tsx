@@ -7,12 +7,12 @@ import { businessStore } from '@/app/stores/businessStore'
 import { projectStore } from '@/app/stores/projectStore'
 import { ypayService, YpayDocType, formatDateForYpay, computeInvoicePaidAmount, invoiceGrossAmount, closeFullyPaidInvoices, isInvoiceFullyPaid } from '@/app/services/ypayService'
 import { parseDateMs } from '@/app/utils/parsers/shared'
-import { hasGmailAccess, requestGmailAccess, sendEmail, type EmailAttachment } from '@/app/services/gmailService'
+import { hasGmailAccess, requestGmailAccess, type EmailAttachment } from '@/app/services/gmailService'
 import { getIdToken } from '@/app/services/firebaseAuthService'
 import { partnerStore, type Partner as Participant } from '@/app/stores/partnerStore'
 import { appSettingsStore, type AccountOwners } from '@/app/stores/appSettingsStore'
 import { getTransactionAttributedUid } from '@/app/utils/transactionAttribution'
-import { receiptMailInput, renderBusinessMail } from '@/app/services/mail/businessMail'
+import { receiptMailInput } from '@/app/services/mail/businessMail'
 import ProjectEditModal from './ProjectEditModal'
 import IncomeReceiptCell from './IncomeReceiptCell'
 import IncomeFilters from './IncomeFilters'
@@ -23,6 +23,7 @@ import Modal from '@/app/components/Modal'
 import YesNoModal from '@/app/components/YesNoModal'
 import type { Category } from '@/app/types/category'
 import { getTaxProfile } from '@/app/components/TaxProfileSection'
+import { sendToSignedInUser } from '@/app/services/mail/sendToSignedInUser'
 import { isBusinessInvoice } from '@/app/services/billing/businessInvoice'
 
 type IncomeTabProps = {
@@ -47,7 +48,7 @@ const parseSortableDate = (date?: string) => parseDateMs(date)
  * date — every period filter keys on `createdAt`, so the document silently
  * landed in whatever period happened to be current when it was linked,
  * contributing ₪0 to that period's tax filing (understated a live
- * 07-08/2026 declaration by ₪1,120 מחזור / ₪201.60 VAT before ypay's own
+ * 07-08/2026 declaration by ₪1,480 מחזור / ₪266.40 VAT before ypay's own
  * screen caught it). The linked transaction's own amount and date are the
  * best available proxy for the real document — not exact (ypay's own
  * document date can lag the bank settlement by a day or two), but a real
@@ -512,15 +513,13 @@ export default function IncomeTab({ businessId }: IncomeTabProps) {
       }
 
       const docTypeLabel = profileVatType === 'authorized' ? 'חשבונית מס קבלה' : 'קבלה'
-      const mail = renderBusinessMail(receiptMailInput('yaakov.aglamaz@gmail.com', {
+      const { ypayDoc } = transaction
+      const result = await sendToSignedInUser(to => receiptMailInput(to, {
         businessName: business.name, documentLabel: docTypeLabel,
-        serialNumber: transaction.ypayDoc.serialNumber, date: transaction.date,
+        serialNumber: ypayDoc.serialNumber, date: transaction.date,
         description: transaction.description || '', amount: transaction.amount,
-        pdfAttached: attachments.length > 0, documentUrl: transaction.ypayDoc.url,
-      }))
-
-      // TODO: remove hardcoded email after testing
-      const result = await sendEmail(mail.to, mail.subject, mail.html, attachments, mail.text)
+        pdfAttached: attachments.length > 0, documentUrl: ypayDoc.url,
+      }), attachments)
       if (result.success) {
         setStatusMessage('המסמך נשלח בהצלחה')
       } else {

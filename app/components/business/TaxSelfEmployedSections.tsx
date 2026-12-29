@@ -175,7 +175,7 @@ export function SelfEmployedBTLSection({ businesses, transactions, bizCategoryMa
   // should reflect my balance with BTL", "the refund is not here"). Both
   // shown as their own visible lines per his spec, never netted away.
   // personUid (the selected tab's uid) is passed in so we can still scope per
-  // tab when classifications are tagged like "ביטוח לאומי (yaakov)".
+  // tab when classifications are tagged like "ביטוח לאומי (member name)".
   const [btlTx, setBtlTx] = useState<Transaction[]>([])
   const [btlRefundTx, setBtlRefundTx] = useState<Transaction[]>([])
   useEffect(() => {

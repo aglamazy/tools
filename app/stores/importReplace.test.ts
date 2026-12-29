@@ -17,7 +17,7 @@ const pay = (day: number, merchant: string, amount: number) => ({
 const FILE_A = [pay(1, 'SHOP A', 100), pay(2, 'SHOP B', 50), pay(3, 'SHOP C', 75)]
 const FILE_B = [...FILE_A, pay(4, 'SHOP D', 20), pay(5, 'חבר הצגות', -278)]
 
-const sameCardMonth = (f: ImportedFile) => f.fileType === 'credit-card' && f.cardNumber === '1473' && f.processingMonth === '11/2026'
+const sameCardMonth = (f: ImportedFile) => f.fileType === 'credit-card' && f.cardNumber === '4821' && f.processingMonth === '11/2026'
 
 async function filesForMonth() {
   return ((await transactionStore.getImportedFiles())?.files ?? []).filter(sameCardMonth)
@@ -34,26 +34,26 @@ describe('import replace=yes (aglamazo#503)', () => {
   })
 
   it('leaves exactly the new file, none of the old rows, and all of the new rows', async () => {
-    await transactionStore.saveCreditCardData('1473', FILE_A, '2026-11-10', '11/2026', 'A-1473_11_2026.xlsx')
+    await transactionStore.saveCreditCardData('4821', FILE_A, '2026-11-10', '11/2026', 'A-4821_11_2026.xlsx')
     const [existing] = await filesForMonth()
-    expect(existing.fileKey).toBe('A-1473_11_2026.xlsx')
+    expect(existing.fileKey).toBe('A-4821_11_2026.xlsx')
     expect(existing.transactionCount).toBe(3)
 
     await replaceImportedFile(existing, () =>
-      transactionStore.saveCreditCardData('1473', FILE_B, '2026-11-10', '11/2026', 'B-1473_11_2026.xlsx'),
+      transactionStore.saveCreditCardData('4821', FILE_B, '2026-11-10', '11/2026', 'B-4821_11_2026.xlsx'),
     )
 
     const files = await filesForMonth()
-    expect(files.map((f) => f.fileKey)).toEqual(['B-1473_11_2026.xlsx'])
-    expect(await db.transactions.where('fileId').equals('A-1473_11_2026.xlsx').count()).toBe(0)
+    expect(files.map((f) => f.fileKey)).toEqual(['B-4821_11_2026.xlsx'])
+    expect(await db.transactions.where('fileId').equals('A-4821_11_2026.xlsx').count()).toBe(0)
     expect(files[0].transactionCount).toBe(FILE_B.length)
   })
 
   it('without the replace step the new file is deduped down to its new rows (the prod defect)', async () => {
-    await transactionStore.saveCreditCardData('1473', FILE_A, '2026-11-10', '11/2026', 'A-1473_11_2026.xlsx')
-    await transactionStore.saveCreditCardData('1473', FILE_B, '2026-11-10', '11/2026', 'B-1473_11_2026.xlsx')
+    await transactionStore.saveCreditCardData('4821', FILE_A, '2026-11-10', '11/2026', 'A-4821_11_2026.xlsx')
+    await transactionStore.saveCreditCardData('4821', FILE_B, '2026-11-10', '11/2026', 'B-4821_11_2026.xlsx')
     const files = await filesForMonth()
     expect(files).toHaveLength(2)
-    expect(files.find((f) => f.fileKey === 'B-1473_11_2026.xlsx')?.transactionCount).toBe(2)
+    expect(files.find((f) => f.fileKey === 'B-4821_11_2026.xlsx')?.transactionCount).toBe(2)
   })
 })

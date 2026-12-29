@@ -16,7 +16,7 @@ For each public email address found in a site's content (mailto links, contact s
 - SMTP RCPT probe to confirm the mailbox exists
 - Flag bounces / non-existent addresses
 
-**Why this matters now:** tishrey-center.co.il had `tishrey.center@gmail.com` displayed publicly as the contact email. The address doesn't exist — Gmail returned "הכתובת לא נמצאה". Visitors who clicked mailto saw a bounce. We had no detection.
+**Why this matters now:** tishrey-center.co.il had a Gmail address displayed publicly as the contact email. The address doesn't exist — Gmail returned "הכתובת לא נמצאה". Visitors who clicked mailto saw a bounce. We had no detection.
 
 ### Check 2 — 404 / dead-link sweep
 Per-domain crawl (internal + external links), report broken ones. agents-head.com already has a broken-link checker (see `/home/yaakov/develop/AgentsHead`) — promote it into Ant so it runs across all managed domains, not just one.

@@ -21,7 +21,7 @@ import { getAdminFirestore } from '@/app/lib/firebaseAdmin'
 // Firebase Web API key for plantonic-eco (a third-party project) — held in .env.local, never committed
 const FIREBASE_API_KEY = process.env.MYPIPS_FIREBASE_API_KEY
 
-// Firebase uid of the household account (yaakov.aglamaz@gmail.com)
+// Firebase uid of the household account
 export const MYPIPS_LOCAL_ID = 'GnUkCt101SWCXYj9V7uMsX3LPFG3'
 
 export const MYPIPS_PROJECT_ID = 'plantonic-eco'

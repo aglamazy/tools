@@ -1,11 +1,11 @@
 # B11 — T&C clear → gate blocks — PASS
 
 **Date:** 2026-05-18
-**Tier:** Tier 2 (root/local-auth-user)
+**Tier:** Tier 2 (test user)
 **State:** UI-only test, no chat
 
 ## Steps
-1. Admin SDK: `users/local-auth-user.tcAcceptedAt = null` (was "2026-05-06-saliko")
+1. Admin SDK: `users/<test-user>.tcAcceptedAt = null` (was "2026-05-06-saliko")
 2. Navigated to `http://localhost:3101/app` — auto-redirected to `/app/terms` with full T&C copy + "קראתי ואני מאשר/ת" button.
 3. Direct nav to `http://localhost:3101/app/chat` — also redirected to `/app/terms`. Direct URL navigation does NOT bypass the gate.
 4. Clicked "קראתי ואני מאשר/ת" → redirected to `/app` → app fully usable, stores tab loaded with the standing-list item from B04.

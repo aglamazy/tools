@@ -29,8 +29,8 @@ const SYSTEM_PROMPT = `אתה מומחה בקריאת דפי בנק וכרטיס
 מבנה ה-JSON:
 {
   "kind": "bank" | "credit",
-  "accountNumber": "316-211362" או null,
-  "cardNumber": "1473" או null,
+  "accountNumber": "316-482915" או null,
+  "cardNumber": "4821" או null,
   "billingDate": "10/04/2026" או null,
   "processingMonth": "04/2026" או null,
   "statementTotals": [{ "amount": 10696.91, "label": "סה\"כ חיוב לתאריך 10/09/26" }],
@@ -76,7 +76,7 @@ const GEMINI_RESPONSE_SCHEMA = {
           detail: { type: 'string', nullable: true },
         },
         // aglamazo#452: Gemini omits optional keys outright (page 1 of the Oct
-        // 1473 statement came back with no billAmount/currency on any row and
+        // 4821 statement came back with no billAmount/currency on any row and
         // no cardNumber). Required + nullable forces it to decide each field.
         required: ['date', 'merchant', 'description', 'txAmount', 'billAmount', 'currency', 'debit', 'credit', 'balance', 'reference', 'detail'],
       },

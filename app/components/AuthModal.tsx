@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Modal from './Modal'
 import { signInWithGoogle, signInWithEmail, registerWithEmail } from '@/app/services/firebaseAuthService'
-import { signInLocal } from '@/app/services/localAuthService'
 
 type AuthModalProps = {
   isOpen: boolean
@@ -11,19 +10,15 @@ type AuthModalProps = {
   onSuccess?: () => void
 }
 
-type Tab = 'local' | 'google' | 'email'
+type Tab = 'google' | 'email'
 type EmailMode = 'signin' | 'register'
 
 const MIN_PASSWORD_LENGTH = 6 // Firebase's minimum
 
-const isLocalAuthEnabled = process.env.NODE_ENV !== 'production'
-
 export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
-  const [tab, setTab] = useState<Tab>(isLocalAuthEnabled ? 'local' : 'google')
+  const [tab, setTab] = useState<Tab>('google')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [username, setUsername] = useState('root')
-  const [password, setPassword] = useState('ABC123')
   const [emailMode, setEmailMode] = useState<EmailMode>('signin')
   const [email, setEmail] = useState('')
   const [emailPassword, setEmailPassword] = useState('')
@@ -77,23 +72,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
     setEmailPasswordRepeat('')
   }
 
-  const handleLocalSignIn = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    setLoading(true)
-    try {
-      const result = await signInLocal(username.trim(), password)
-      if (result.success) {
-        onSuccess?.()
-        onClose()
-      } else {
-        setError(result.error || 'שגיאה בהתחברות')
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const tabStyle = (active: boolean): React.CSSProperties => ({
     flex: 1,
     padding: '0.5rem',
@@ -115,11 +93,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
 
         {/* Tab switcher — sign-in methods; the email tab also creates new accounts */}
         <div style={{ display: 'flex', gap: '0.25rem', background: '#f1f5f9', borderRadius: '0.5rem', padding: '0.25rem', marginBottom: '1.25rem' }}>
-          {isLocalAuthEnabled && (
-            <button type="button" style={tabStyle(tab === 'local')} onClick={() => { setTab('local'); setError(null) }}>
-              משתמש
-            </button>
-          )}
           <button type="button" style={tabStyle(tab === 'google')} onClick={() => { setTab('google'); setError(null) }}>
             Google
           </button>
@@ -132,36 +105,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
           <div style={{ marginBottom: '1rem', padding: '0.75rem', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '0.5rem', color: '#dc2626', fontSize: '0.9rem', textAlign: 'center' }}>
             {error}
           </div>
-        )}
-
-        {tab === 'local' && (
-          <form onSubmit={handleLocalSignIn} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <input
-              type="text"
-              placeholder="שם משתמש"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              dir="ltr"
-              style={{ padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.5rem', fontSize: '1rem', width: '100%', boxSizing: 'border-box' }}
-            />
-            <input
-              type="password"
-              placeholder="סיסמה"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              dir="ltr"
-              style={{ padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.5rem', fontSize: '1rem', width: '100%', boxSizing: 'border-box' }}
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              style={{ padding: '0.875rem', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '0.5rem', fontSize: '1rem', fontWeight: 500, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
-            >
-              {loading ? 'מתחבר...' : 'התחבר'}
-            </button>
-          </form>
         )}
 
         {tab === 'google' && (

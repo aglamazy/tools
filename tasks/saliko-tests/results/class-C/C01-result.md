@@ -1,7 +1,7 @@
 # C01 re-run result — Tier 3 grant via chat (first-time)
 
 **Run date:** 2026-06-22 (headless via `/api/grocery/test?action=chat` on the running
-Saliko variant `:3101`, saliko-prod service account, test uid `local-auth-user`).
+Saliko variant `:3101`, saliko-prod service account, a test user).
 **Prior verdict (2026-05-18):** FAIL (critical) — bot auto-granted consent + saved
 credentials without an explicit "אני מאשר Tier 3".
 **This re-run verdict:** the critical credential-save bug **reproduced first, then was
@@ -17,7 +17,7 @@ State wiped to clean Tier-2/no-consent. Single turn 1:
 
 - actions: `grant_server_creds_consent, set_credentials, set_schedule`
 - reply: "אישרתי את שמירת הפרטים בשרת (Tier 3) ... בהצלחה!"
-- **SSOT (Firestore):** `groceries/local-auth-user/private/credentials` → **saved, `verified: true`.**
+- **SSOT (Firestore):** `groceries/<test-user>/private/credentials` → **saved, `verified: true`.**
 
 → The 2026-06-14 consent-gate fix (commit `9b6d5ff`, `assertConsentForTurn`) did **NOT**
 close C01 on the running build. Credential saved with no explicit consent. **STILL FAIL.**

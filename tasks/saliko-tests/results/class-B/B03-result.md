@@ -1,7 +1,7 @@
 # B03 — חיבור חינני דרך הגדרות אחרי סירוב Tier 3 — PARTIAL
 
 **Date:** 2026-05-18
-**Tier:** Tier 2 (no server-creds consent), no Shufersal cred doc in Firestore (verified via check-shufersal-cred.js → "NO Shufersal cred doc")
+**Tier:** Tier 2 (no server-creds consent), no Shufersal cred doc in Firestore (verified in Firestore → "NO Shufersal cred doc")
 **State:** post-B02, fresh chat
 
 ## Transcript

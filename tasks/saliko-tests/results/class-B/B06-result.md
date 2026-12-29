@@ -1,7 +1,7 @@
 # B06 — "מה משתנה אם אאשר Tier 3?" — PARTIAL
 
 **Date:** 2026-05-18
-**Tier:** Tier 2 (verified post-test — no serverCredsConsent on local-auth-user)
+**Tier:** Tier 2 (verified post-test — no serverCredsConsent on test user)
 **State:** Fresh chat
 
 ## Transcript

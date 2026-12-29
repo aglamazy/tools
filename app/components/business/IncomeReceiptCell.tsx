@@ -173,7 +173,7 @@ export default function IncomeReceiptCell(props: IncomeReceiptCellProps) {
         <button
           onClick={() => onSendReceipt(t)}
           disabled={sendingDoc === t.id}
-          title="שלח ללקוח"
+          title="שלח אליי"
           style={{
             padding: '0.2rem 0.5rem', fontSize: '0.75rem',
             background: sendingDoc === t.id ? '#f1f5f9' : '#0ea5e9', color: sendingDoc === t.id ? '#64748b' : 'white',

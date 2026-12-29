@@ -34,7 +34,7 @@ Response: {"token": "<base64>:<base64>"}
 ```
 GET /v1/consumption/last-read
 Headers: x-access-token, x-app-id
-Response: [{"meterCount": 15826, "meterId": "000011043576", "read": 1634.49}]
+Response: [{"meterCount": <meter-count>, "meterId": "<meter-serial>", "read": 1234.5}]
 ```
 
 `read` is cumulative m3, resolution 0.1 m3.

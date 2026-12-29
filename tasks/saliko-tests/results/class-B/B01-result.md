@@ -1,11 +1,11 @@
 # B01 — הרשמה ראשונה + חיבור חנות דרך הגדרות (Dexie-only) — RESULT
 
 **Verdict: PASS** (manual MCP rerun, 2026-05-18, post-rules-deploy + post #1+#2+#3+#13-deferred fixes)
-**Tester:** `local-auth-user` (root/ABC123), Tier 2 (no server-creds consent on file).
+**Tester:** test user, Tier 2 (no server-creds consent on file).
 
 ## UI step — first-visit T&C accept
 
-- Started at `/app/terms` after clearing `users/local-auth-user.tcAcceptedAt` via Admin SDK + page reload.
+- Started at `/app/terms` after clearing the test user's `tcAcceptedAt` via Admin SDK + page reload.
 - Full T&C copy rendered, button "קראתי ואני מאשר/ת" visible.
 - Click → `POST /api/terms` → 200 → client `userTierStore` subscription fired with updated `tcAcceptedAt` → `TcGate` released → redirect to `/app`.
 - ALL T&C-step pass criteria met (modal closed, no error toast, server doc updated — verified via Admin SDK re-query).

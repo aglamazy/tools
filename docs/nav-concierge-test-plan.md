@@ -5,8 +5,8 @@ or the current session after `mr-cl restart` picks up the #889 config fix) is
 reachable. **Never run against the shared :9222 profile — it carries Agla's
 real account and real data.**
 
-Setup: log into the app via the local dev "root" username/password flow
-(the same one used earlier this session for subjectStore testing) — NOT a
+Setup: log into the app as test user A or B via a one-time link
+(`/dev-test-login`, aglamazo#483) — NOT a
 real Google account, NOT the encrypted-backup-password gate. Create at least
 one test business first (needed for the `requiresBusinessId` cases below).
 
@@ -47,7 +47,7 @@ For each row: pass/fail + a one-line note. This table (filled in) is the actual
 deliverable Agla reviews before any prod-merge conversation — not "I ran some
 queries and it seemed fine."
 
-## RESULTS (run 2026-08-09, chrome-devtools-test @ :9223, local root/ABC123, 2 test businesses)
+## RESULTS (run 2026-08-09, chrome-devtools-test @ :9223, local test user, 2 test businesses)
 
 | # | Result | Note |
 |---|---|---|
@@ -79,7 +79,7 @@ a newly-found VAT-status direct-navigation tab race was unfixed.
 | Row 5a — bare "קיזוז" still resolves to `category-offset-flag`, unaffected | Same, direct call | ✅ `match category-offset-flag` — #311's fix (the geometric-mean scoring change) holds; #312 touched only SYSTEM_PROMPT trigger phrasing (`13ddbb3`, verified via `git show --stat`), never `findSetting.ts`/`registry.ts` — the two fixes were always in non-overlapping code, confirmed rather than assumed |
 | Row 6 — "מה זה הכל מטרה" still returns not_found at the tool layer | Same, direct call | ✅ `not_found` |
 | Row 1 — VAT-status: matcher resolves correctly | Same, direct call | ✅ `match vat-status-member` — confirms the matcher itself was never the problem |
-| **Row 1 — VAT-status: household tab actually SELECTED after a direct navigation while already on `/app/settings`** | Live browser (chrome-devtools MCP, local dev root/ABC123 login per this doc's own setup instructions, no real account/data touched): opened Settings (default `categories` tab), opened chat, asked the exact row-1 query, confirmed via screenshot that the tab bar highlighted "🏠 משק בית" and household content rendered, without a page reload | ❌→✅ **FAIL, now FIXED.** Root cause: `SettingsTabsContent` (`app/components/settings/SettingsTabs.tsx`) computed `activeTab` via `useState(initialTab)`, which only reads `searchParams` on mount. A same-route `router.push` (the chat's `navigateTo`) updates the URL but not this already-mounted component's state. Fixed by adding a `useEffect` that syncs `activeTab` when `searchParams` changes post-mount; manual tab clicks use `window.history.replaceState` (bypasses Next's router, `useSearchParams` never observes it), so they're unaffected. |
+| **Row 1 — VAT-status: household tab actually SELECTED after a direct navigation while already on `/app/settings`** | Live browser (chrome-devtools MCP, local test user, no real account/data touched): opened Settings (default `categories` tab), opened chat, asked the exact row-1 query, confirmed via screenshot that the tab bar highlighted "🏠 משק בית" and household content rendered, without a page reload | ❌→✅ **FAIL, now FIXED.** Root cause: `SettingsTabsContent` (`app/components/settings/SettingsTabs.tsx`) computed `activeTab` via `useState(initialTab)`, which only reads `searchParams` on mount. A same-route `router.push` (the chat's `navigateTo`) updates the URL but not this already-mounted component's state. Fixed by adding a `useEffect` that syncs `activeTab` when `searchParams` changes post-mount; manual tab clicks use `window.history.replaceState` (bypasses Next's router, `useSearchParams` never observes it), so they're unaffected. |
 
 **Not re-run in full:** rows 2-4, 7-10 (unrelated to either of the two open items;
 already-passing MCP-only checks, code-review-only checks, or premise-flawed as

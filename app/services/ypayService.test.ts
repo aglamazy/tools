@@ -8,7 +8,7 @@ import type { YpayDocument } from '@/app/db/financeDB'
 // but TaxVatSection.tsx read every docType's amount as NET, multiplying by
 // the VAT rate directly. Masked for months because every real 109 sat at
 // amount: undefined until aglamazo#380/#381 started filling in real
-// amounts. Real case: #900003, net 1,120.00 / VAT 201.60 / gross 1,321.60.
+// amounts. Example: #990003, net 1,480.00 / VAT 266.40 / gross 1,746.40.
 
 const doc = (docType: number, amount: number): YpayDocument => ({
   transactionId: 't', url: '', serialNumber: 's', docType, amount, createdAt: '2026-08-10T00:00:00.000Z',
@@ -18,17 +18,17 @@ const RATE = 0.18
 
 describe('invoiceNetAmount / invoiceVatAmount (aglamazo#382)', () => {
   it('TaxInvoice (106): amount is already net — passed through unchanged', () => {
-    const d = doc(YpayDocType.TaxInvoice, 3534.12)
-    expect(invoiceNetAmount(d, RATE)).toBe(3534.12)
-    expect(invoiceGrossAmount(d, RATE)).toBeCloseTo(4170.26, 2)
-    expect(invoiceVatAmount(d, RATE)).toBeCloseTo(636.14, 2)
+    const d = doc(YpayDocType.TaxInvoice, 2650.5)
+    expect(invoiceNetAmount(d, RATE)).toBe(2650.5)
+    expect(invoiceGrossAmount(d, RATE)).toBeCloseTo(3127.59, 2)
+    expect(invoiceVatAmount(d, RATE)).toBeCloseTo(477.09, 2)
   })
 
-  it('TaxInvoiceReceipt (109): amount is gross — stripped down to net (the real #900003 case)', () => {
-    const d = doc(YpayDocType.TaxInvoiceReceipt, 1321.6)
-    expect(invoiceNetAmount(d, RATE)).toBeCloseTo(1120, 2)
-    expect(invoiceGrossAmount(d, RATE)).toBe(1321.6) // already gross, unchanged
-    expect(invoiceVatAmount(d, RATE)).toBeCloseTo(201.6, 2)
+  it('TaxInvoiceReceipt (109): amount is gross — stripped down to net (#990003)', () => {
+    const d = doc(YpayDocType.TaxInvoiceReceipt, 1746.4)
+    expect(invoiceNetAmount(d, RATE)).toBeCloseTo(1480, 2)
+    expect(invoiceGrossAmount(d, RATE)).toBe(1746.4) // already gross, unchanged
+    expect(invoiceVatAmount(d, RATE)).toBeCloseTo(266.4, 2)
   })
 
   it('non-VAT-bearing doc types (e.g. exempt-dealer Receipt, 108) carry no VAT split', () => {
@@ -38,7 +38,7 @@ describe('invoiceNetAmount / invoiceVatAmount (aglamazo#382)', () => {
   })
 
   it('defaults to VAT_RATE_AUTHORIZED_DEALER when no rate is passed', () => {
-    const d = doc(YpayDocType.TaxInvoiceReceipt, 1321.6)
-    expect(invoiceNetAmount(d)).toBeCloseTo(1120, 1)
+    const d = doc(YpayDocType.TaxInvoiceReceipt, 1746.4)
+    expect(invoiceNetAmount(d)).toBeCloseTo(1480, 1)
   })
 })

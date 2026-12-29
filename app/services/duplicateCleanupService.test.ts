@@ -126,7 +126,7 @@ describe('repairConfirmedForeignCurrencyAmount', () => {
     await db.transactions.clear()
   })
 
-  it('repairs tx 1823 (07/2026 charge, confirmed real amount ₪607.21 from 1473_08_2026.xlsx row 79)', async () => {
+  it('repairs tx 1823 (07/2026 charge, confirmed real amount ₪607.21 from the card statement)', async () => {
     const id = await db.transactions.add({
       type: 'credit',
       date: '2026-07-09',

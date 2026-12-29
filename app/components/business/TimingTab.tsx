@@ -20,7 +20,7 @@ import MultiMonthInvoiceModal from './MultiMonthInvoiceModal'
 import ProjectSummary from './ProjectSummary'
 import ViewModeSelector from './ViewModeSelector'
 import { exportToExcel, generateExcelBase64 } from './excelExport'
-import { hasGmailAccess, requestGmailAccess, sendEmail, type EmailAttachment } from '@/app/services/gmailService'
+import { hasGmailAccess, requestGmailAccess, type EmailAttachment } from '@/app/services/gmailService'
 import { ypayService } from '@/app/services/ypayService'
 import { getTaxProfile } from '@/app/components/TaxProfileSection'
 import { type WeekEntry, type ViewMode, VIEW_MODES } from './timingTypes'
@@ -37,7 +37,8 @@ import {
   getWeekDates,
   getMonthDates,
 } from '@/app/lib/dateUtils'
-import { hoursMailInput, renderBusinessMail } from '@/app/services/mail/businessMail'
+import { sendToSignedInUser } from '@/app/services/mail/sendToSignedInUser'
+import { hoursMailInput } from '@/app/services/mail/businessMail'
 
 type TimingTabProps = {
   businessId: string
@@ -754,15 +755,12 @@ export default function TimingTab({ businessId }: TimingTabProps) {
     const invoiceDocLabel = invoiceDoc?.docType === 106 ? 'חשבונית מס'
       : invoiceDoc?.docType === 104 ? 'חשבונית עסקה'
         : (profileVatType === 'authorized' ? 'חשבונית מס' : 'חשבונית עסקה')
-    const mail = renderBusinessMail(hoursMailInput('yaakov.aglamaz@gmail.com', {
+    const result = await sendToSignedInUser(to => hoursMailInput(to, {
       businessName, projectName, monthName, totalHours, invoiceLabel: invoiceDocLabel,
       invoiceNumber: invoiceDoc?.serialNumber, invoiceUrl, invoicePdfAttached,
-    }))
-
-    // TODO: remove hardcoded email after testing
-    const result = await sendEmail(mail.to, mail.subject, mail.html, attachments, mail.text)
+    }), attachments)
     if (result.success) {
-      setInvoiceError(`המייל נשלח בהצלחה ל-yaakov.aglamaz@gmail.com`)
+      setInvoiceError(`המייל נשלח בהצלחה ל${result.to}`)
     } else {
       setInvoiceError(result.error || 'שגיאה בשליחת מייל')
     }

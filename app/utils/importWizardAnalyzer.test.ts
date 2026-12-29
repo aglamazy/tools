@@ -38,10 +38,10 @@ describe('analyzeImportStatus — not-tracked accounts (aglamazo#353)', () => {
 
   it('marking one card not-tracked does not suppress a different tracked card', () => {
     const now = new Date('2026-09-15')
-    const importedFiles = [creditFile({ cardNumber: '2075' }), creditFile({ cardNumber: '1473' })]
+    const importedFiles = [creditFile({ cardNumber: '2075' }), creditFile({ cardNumber: '4821' })]
     const entries = analyzeImportStatus(importedFiles, [], now, new Set(['card:2075']))
     expect(entries.some((e) => e.cardNumber === '2075')).toBe(false)
-    expect(entries.some((e) => e.cardNumber === '1473' && e.month === '09/2026')).toBe(true)
+    expect(entries.some((e) => e.cardNumber === '4821' && e.month === '09/2026')).toBe(true)
   })
 
   it('a not-tracked card whose file DOES show up in the folder is still importable, not hidden', () => {

@@ -8,11 +8,11 @@ import {
   type ExtractedRow,
 } from './pdfExtractionRows'
 
-// aglamazo#452 — shapes measured on the real Oct 1473 statement (2026-11-24):
+// aglamazo#452 — shapes measured on the real Oct 4821 statement (2026-11-24):
 // a foreign row whose NIS figure was dropped, a refund, and a short read.
 const page = (rows: ExtractedRow[], statementTotals: Array<number | StatementTotal> = []): Extraction => ({
   kind: 'credit',
-  cardNumber: '1473',
+  cardNumber: '4821',
   billingDate: '11/10/2026',
   statementTotals: statementTotals.map((t) => (typeof t === 'number' ? { amount: t, label: '' } : t)),
   rows,

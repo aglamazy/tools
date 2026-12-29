@@ -152,7 +152,7 @@ const findBillingDate = (rows: SheetRow[]): Date | null => {
 }
 
 const extractCardNumber = (rows: SheetRow[]): string | null => {
-  // Look for card number pattern like "1473 - ישראכרט"
+  // Look for card number pattern like "4821 - ישראכרט"
   for (let i = 0; i < Math.min(10, rows.length); i++) {
     for (const cell of rows[i]) {
       if (typeof cell === 'string') {
@@ -298,7 +298,7 @@ export const genericCreditParser: Parser = {
 }
 
 const extractProcessingMonth = (rows: Array<Array<string | number>>): string | null => {
-  // Look for header row with format "10/11/2025 :חודש החיוב - 1473 :כרטיס"
+  // Look for header row with format "10/11/2025 :חודש החיוב - 4821 :כרטיס"
   for (let i = 0; i < Math.min(10, rows.length); i++) {
     for (const cell of rows[i]) {
       if (typeof cell === 'string' && cell.includes('חודש החיוב')) {

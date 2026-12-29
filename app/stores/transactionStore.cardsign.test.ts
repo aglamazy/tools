@@ -14,7 +14,7 @@ const PAYMENTS = [
 ]
 
 async function cardRows() {
-  return db.transactions.where('type').equals('credit').and((t) => t.cardNumber === '1473').toArray()
+  return db.transactions.where('type').equals('credit').and((t) => t.cardNumber === '4821').toArray()
 }
 
 describe('card refund sign (aglamazo#452)', () => {
@@ -26,7 +26,7 @@ describe('card refund sign (aglamazo#452)', () => {
   })
 
   it('stores a charge negative and a credit positive', async () => {
-    const ok = await transactionStore.saveCreditCardData('1473', PAYMENTS, '2026-10-10', '10/2026', 'f1')
+    const ok = await transactionStore.saveCreditCardData('4821', PAYMENTS, '2026-10-10', '10/2026', 'f1')
     expect(ok).toBe(true)
     const rows = await cardRows()
     const byMerchant = Object.fromEntries(rows.map((r) => [r.merchant, r.amount]))
@@ -35,15 +35,15 @@ describe('card refund sign (aglamazo#452)', () => {
   })
 
   it('dedups a re-import that contains a credit', async () => {
-    await transactionStore.saveCreditCardData('1473', PAYMENTS, '2026-10-10', '10/2026', 'f1')
-    await transactionStore.saveCreditCardData('1473', PAYMENTS, '2026-10-10', '10/2026', 'f2')
+    await transactionStore.saveCreditCardData('4821', PAYMENTS, '2026-10-10', '10/2026', 'f1')
+    await transactionStore.saveCreditCardData('4821', PAYMENTS, '2026-10-10', '10/2026', 'f2')
     expect(await cardRows()).toHaveLength(3)
   })
 
   it('card charge total in the cash-flow summary is the signed net', async () => {
-    await transactionStore.saveCreditCardData('1473', PAYMENTS, '2026-10-10', '10/2026', 'f1')
+    await transactionStore.saveCreditCardData('4821', PAYMENTS, '2026-10-10', '10/2026', 'f1')
     const { creditCharges } = await transactionStore.getCashFlowData('10/2026')
-    const card = creditCharges.find((c) => c.cardNumber === '1473')
+    const card = creditCharges.find((c) => c.cardNumber === '4821')
     expect(card?.totalAmount).toBe(100 + 50 - 278)
   })
 })

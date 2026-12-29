@@ -34,18 +34,18 @@ const exemptBefore0414 = (date: string) => date < '2026-04-14'
 
 describe('computeInvoiceIncome (aglamazo#485)', () => {
   it('a: one invoice + its linked deposit -> invoice net once, deposit zero times, panel lists the invoice', () => {
-    const inv = doc({ docType: 106, serialNumber: '700002', projectName: 'Client A', amount: 3500, createdAt: '2026-05-12T09:00:00.000Z' })
-    const dep = tx({ category: 'AH income', month: '06/2026', date: '2026-06-02', amount: 4130 })
-    const rcpt = doc({ docType: 108, serialNumber: '800015', transactionId: dep.syncId!, closesAllocations: [{ docId: inv.syncId!, amount: 4130 }] })
+    const inv = doc({ docType: 106, serialNumber: '770002', projectName: 'Client A', amount: 4500, createdAt: '2026-05-12T09:00:00.000Z' })
+    const dep = tx({ category: 'AH income', month: '06/2026', date: '2026-06-02', amount: 5310 })
+    const rcpt = doc({ docType: 108, serialNumber: '880015', transactionId: dep.syncId!, closesAllocations: [{ docId: inv.syncId!, amount: 5310 }] })
     const r = run([inv, rcpt], [dep])
     const may = r.byBusiness.get(AH)!.get('05/2026')!
-    expect(may.total).toBe(3500)
-    expect(may.docs.map(d => d.serial)).toEqual(['700002'])
+    expect(may.total).toBe(4500)
+    expect(may.docs.map(d => d.serial)).toEqual(['770002'])
     expect(r.byBusiness.get(AH)!.get('06/2026')).toBeUndefined() // the deposit month adds nothing
   })
 
   it('a: a 109 invoice-receipt linked straight to its deposit counts net once, by document date', () => {
-    const inv = doc({ docType: 109, serialNumber: '900003', amount: 1180, createdAt: '2026-08-10T00:00:00.000Z' })
+    const inv = doc({ docType: 109, serialNumber: '990003', amount: 1180, createdAt: '2026-08-10T00:00:00.000Z' })
     const dep = tx({ category: 'AH income', month: '09/2026', date: '2026-09-02', amount: 1180 })
     inv.transactionId = dep.syncId!
     const r = run([inv], [dep])
@@ -54,8 +54,8 @@ describe('computeInvoiceIncome (aglamazo#485)', () => {
   })
 
   it('b: a credit note (107) is subtracted from the month', () => {
-    const inv = doc({ docType: 106, serialNumber: '700010', projectName: 'Client B', amount: 5000 })
-    const cr = doc({ docType: 107, serialNumber: '600001', projectName: 'Client B', amount: 1200 })
+    const inv = doc({ docType: 106, serialNumber: '770010', projectName: 'Client B', amount: 5000 })
+    const cr = doc({ docType: 107, serialNumber: '660001', projectName: 'Client B', amount: 1200 })
     const r = run([inv, cr], [])
     const jun = r.byBusiness.get(BL)!.get('06/2026')!
     expect(jun.total).toBe(3800)
@@ -74,11 +74,11 @@ describe('computeInvoiceIncome (aglamazo#485)', () => {
   it('c: a receipt that pays no counted invoice (exempt dealer, or a 104 proforma) leaves the deposit counted', () => {
     const proforma = doc({ docType: 104, serialNumber: '300007', projectName: 'Client B', amount: 30513.02 })
     const dep = tx({ category: 'BL income', month: '03/2026', date: '2026-03-11', amount: 30513.02 })
-    const rcpt = doc({ docType: 108, serialNumber: '800010', transactionId: dep.syncId!, closesAllocations: [{ docId: proforma.syncId!, amount: 30513.02 }] })
+    const rcpt = doc({ docType: 108, serialNumber: '880010', transactionId: dep.syncId!, closesAllocations: [{ docId: proforma.syncId!, amount: 30513.02 }] })
     const r = run([proforma, rcpt], [dep], exemptNet)
     const mar = r.byBusiness.get(BL)!.get('03/2026')!
     expect(mar.total).toBe(30513.02)
-    expect(mar.unpapered[0].receiptSerial).toBe('800010')
+    expect(mar.unpapered[0].receiptSerial).toBe('880010')
     expect(mar.docs).toHaveLength(0)
   })
 
@@ -93,11 +93,11 @@ describe('computeInvoiceIncome (aglamazo#485)', () => {
 
   it('c: a linked 109 record with no amount (old manual-link stub) does not hide its deposit', () => {
     const dep = tx({ category: 'BL income', month: '02/2026', date: '2026-02-17', amount: 1260 })
-    const stub = doc({ docType: 109, serialNumber: '800008', transactionId: dep.syncId!, createdAt: '2026-09-07T18:36:18.540Z' })
+    const stub = doc({ docType: 109, serialNumber: '880008', transactionId: dep.syncId!, createdAt: '2026-09-07T18:36:18.540Z' })
     const r = run([stub], [dep], exemptNet)
     const feb = r.byBusiness.get(BL)!.get('02/2026')!
     expect(feb.total).toBe(1260)
-    expect(feb.unpapered[0]).toMatchObject({ receiptSerial: '800008', linkedDocNoAmount: true })
+    expect(feb.unpapered[0]).toMatchObject({ receiptSerial: '880008', linkedDocNoAmount: true })
     expect(r.byBusiness.get(BL)!.get('09/2026')).toBeUndefined()
   })
 
@@ -134,17 +134,17 @@ describe('computeInvoiceIncome (aglamazo#485)', () => {
     it('1: exempt at the deposit date + linked receipt = papered, counts the receipt amount, no warning', () => {
       const d1 = tx({ category: 'BL income', month: '01/2026', date: '2026-01-02', amount: 3500 })
       const d2 = tx({ category: 'BL income', month: '01/2026', date: '2026-01-11', amount: 36740 })
-      const r1 = doc({ docType: 108, serialNumber: '800003', transactionId: d1.syncId! })
-      const r2 = doc({ docType: 108, serialNumber: '800004', transactionId: d2.syncId! })
+      const r1 = doc({ docType: 108, serialNumber: '880003', transactionId: d1.syncId! })
+      const r2 = doc({ docType: 108, serialNumber: '880004', transactionId: d2.syncId! })
       const jan = run([r1, r2], [d1, d2], exemptNet, exemptBefore0414).byBusiness.get(BL)!.get('01/2026')!
       expect(jan.total).toBe(40240)
       expect(jan.unpapered).toHaveLength(0)
-      expect(jan.docs.map(d => [d.serial, d.docType, d.net])).toEqual([['800003', 108, 3500], ['800004', 108, 36740]])
+      expect(jan.docs.map(d => [d.serial, d.docType, d.net])).toEqual([['880003', 108, 3500], ['880004', 108, 36740]])
     })
 
     it('1: an old manual-link stub with an 8xxxxx serial (stored as 109, no amount) is a receipt on an exempt date', () => {
       const dep = tx({ category: 'BL income', month: '02/2026', date: '2026-02-17', amount: 1260 })
-      const stub = doc({ docType: 109, serialNumber: '800008', transactionId: dep.syncId!, createdAt: '2026-09-07T18:36:18.540Z' })
+      const stub = doc({ docType: 109, serialNumber: '880008', transactionId: dep.syncId!, createdAt: '2026-09-07T18:36:18.540Z' })
       const feb = run([stub], [dep], exemptNet, exemptBefore0414).byBusiness.get(BL)!.get('02/2026')!
       expect(feb.total).toBe(1260)
       expect(feb.unpapered).toHaveLength(0)
@@ -160,11 +160,11 @@ describe('computeInvoiceIncome (aglamazo#485)', () => {
     it('3: authorized at the deposit date = #485 unchanged (receipt with no invoice still warns)', () => {
       const dep = tx({ category: 'BL income', month: '04/2026', date: '2026-04-13', amount: 5040 })
       const late = tx({ category: 'BL income', month: '04/2026', date: '2026-04-20', amount: 1180 })
-      const r1 = doc({ docType: 108, serialNumber: '800012', transactionId: dep.syncId! })
-      const r2 = doc({ docType: 108, serialNumber: '800099', transactionId: late.syncId! })
+      const r1 = doc({ docType: 108, serialNumber: '880012', transactionId: dep.syncId! })
+      const r2 = doc({ docType: 108, serialNumber: '880099', transactionId: late.syncId! })
       const apr = run([r1, r2], [dep, late], exemptNet, exemptBefore0414).byBusiness.get(BL)!.get('04/2026')!
-      expect(apr.docs.map(d => d.serial)).toEqual(['800012']) // 04-13: still exempt
-      expect(apr.unpapered.map(u => u.receiptSerial)).toEqual(['800099']) // 04-20: authorized
+      expect(apr.docs.map(d => d.serial)).toEqual(['880012']) // 04-13: still exempt
+      expect(apr.unpapered.map(u => u.receiptSerial)).toEqual(['880099']) // 04-20: authorized
     })
   })
 })

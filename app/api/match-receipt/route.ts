@@ -44,7 +44,7 @@ function extractionFailureResponse(result: ExtractionFailure, statusOverride?: n
  * An earlier version tried to also reject by vendor name at this subject-only
  * stage and single-picked one "best" candidate. Reproduced live 2026-09-14
  * (Agla, a real מעיינות השרון water-utility bill rejected here as "wrong
- * vendor" for a כפר יונה municipality transaction — plausibly the actual
+ * vendor" for a municipality transaction — plausibly the actual
  * regional water corporation for that municipality, not verifiable from the
  * subject line alone): "System should look into suspected, rather than ask
  * the user." A subject line can't reliably rule out a real vendor

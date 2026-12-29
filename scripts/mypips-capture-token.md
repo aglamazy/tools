@@ -12,7 +12,7 @@ place orders unattended without repeating the Google consent screen.
 ## Steps
 
 1. Open https://mypips.app/mashtelatharoe in Chrome while logged in to
-   yaakov.aglamaz@gmail.com.
+   the household account.
 
 2. Open Chrome DevTools → Network tab → clear the log.
 
@@ -52,4 +52,4 @@ takes over from there.
 - Firebase project: `plantonic-eco`
 - Firebase Web API key: in `.env.local` as `MYPIPS_FIREBASE_API_KEY` (git-ignored, not documented here)
 - Household Firebase uid (localId): `GnUkCt101SWCXYj9V7uMsX3LPFG3`
-- Account email: yaakov.aglamaz@gmail.com
+- Account: the household Google account

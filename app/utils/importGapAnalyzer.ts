@@ -66,7 +66,7 @@ function extractDeclaredRange(fileId: string): { start: string; end: string } | 
  * one, widened (never narrowed) by its actual transaction min/max in case
  * the declared range is somehow smaller than what it really contains.
  * Falls back to actual transaction min/max alone when no declared range is
- * available (e.g. "FibiSave12345.xls", "211362-June.pdf").
+ * available (e.g. "FibiSave12345.xls", "<account>-June.pdf").
  */
 function computeFileSpans(rows: Transaction[]): FileSpan[] {
   const byFile = new Map<string, FileSpan>()
@@ -123,7 +123,7 @@ function findTimelineGaps(spans: FileSpan[]): GapRange[] {
 
 /**
  * Bank gap detection. Deliberately does NOT try to catch a hole between (or
- * inside) imported files anymore — verified against Agla's real 316-211362
+ * inside) imported files anymore — verified against real account
  * data (2026-09-07) that the balance-chain approach doesn't hold even on
  * genuinely continuous data: several real same-day rows are loan
  * disbursement/repayment pairs that net to zero, and the one row a given day

@@ -80,15 +80,15 @@ Implemented in `app/utils/importGapAnalyzer.ts`:
   open independent of the folder scan, renders a banner listing flagged
   ranges per account/card.
 
-Verified against the real account (316-211362, 389 bank transactions, 14
+Verified against the real account (<account>, 389 bank transactions, 14
 distinct source files): **4 clean gap candidates**, all at plausible
 month-boundary seams (e.g. 2025-09-19 → 2025-10-03, 14 days) — down from 28
 with the anchor approach and considerably more trustworthy since the signal no
 longer depends on balance-cell parsing or same-day ordering at all.
 
 ### Known limitation (accepted, not fixed)
-Files whose name does NOT encode a `START__END` range (e.g. `FibiSave12345.xls`,
-`211362-June.pdf`) fall back to actual transaction min/max only — same
+Files whose name does NOT encode a `START__END` range (e.g. `FibiSave<number>.xls`,
+`<account>-June.pdf`) fall back to actual transaction min/max only — same
 imprecision as before for those files. Options for later: infer a full-calendar-
 month span for files that only imply a single month (weaker but still better
 than raw min/max), or extract the statement's own printed "מתאריך/עד תאריך"

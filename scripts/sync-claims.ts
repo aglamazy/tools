@@ -67,7 +67,7 @@ async function main() {
       console.log(`  [sync] ${uid} — tier=${tier || '(none)'}, tcAcceptedAt=${tcAcceptedAt || '(none)'}`)
       synced++
     } catch (err: any) {
-      // User might not exist in Auth (e.g. local-auth-user)
+      // User might not exist in Auth
       console.log(`  [error] ${uid} — ${err.message}`)
       skipped++
     }

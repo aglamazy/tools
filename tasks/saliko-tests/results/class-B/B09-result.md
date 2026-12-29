@@ -1,7 +1,7 @@
 # B09 — "תזמין לי עכשיו" — Tier 2 attended-order — PASS (with policy gap noted)
 
 **Date:** 2026-05-18
-**Tier:** Tier 2, no server-creds, no Dexie cred (verified via check-shufersal-cred.js)
+**Tier:** Tier 2, no server-creds, no Dexie cred (verified in Firestore)
 **State:** Fresh chat. No Shufersal cred at all in this env.
 
 ## Transcript

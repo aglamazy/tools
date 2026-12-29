@@ -7,17 +7,17 @@ import { toSheetRows, type Extraction } from './pdfExtractionRows'
 // (עסקאות שטרם נקלטו) has no NIS figure anywhere in the source document at
 // all, and the old `r.billAmount ?? r.txAmount ?? 0` fallback silently
 // wrote the USD figure into the NIS column. Confirmed against the real
-// source: 1473_08_2026.pdf (pdftotext) shows the row WITH both amounts
-// ($200.00 / ₪607.21) on the settled table; 1473_10_2026.xlsx's
+// source: 4821_08_2026.pdf (pdftotext) shows the row WITH both amounts
+// ($200.00 / ₪607.21) on the settled table; 4821_10_2026.xlsx's
 // "עסקאות שטרם נקלטו" section has ONLY the $200.00 figure — no NIS column
 // exists on that section at all.
 
 function creditExtraction(rows: Extraction['rows']): Extraction {
-  return { kind: 'credit', cardNumber: '1473', billingDate: '10/08/2026', rows }
+  return { kind: 'credit', cardNumber: '4821', billingDate: '10/08/2026', rows }
 }
 
 describe('toSheetRows (credit) — foreign-currency billAmount handling (aglamazo#372)', () => {
-  it('uses the NIS billAmount when present alongside a foreign txAmount (the real settled #700005-style row)', () => {
+  it('uses the NIS billAmount when present alongside a foreign txAmount (the settled row)', () => {
     const sheet = toSheetRows(
       creditExtraction([
         { date: '09/07/2026', merchant: 'ANTHROPIC* CLAUDE SUB', txAmount: 200, billAmount: 607.21, currency: 'USD', detail: 'הוראת קבע' },
@@ -27,7 +27,7 @@ describe('toSheetRows (credit) — foreign-currency billAmount handling (aglamaz
     expect(dataRow[3]).toBe(607.21) // סכום חיוב column
   })
 
-  it('EXCLUDES a foreign-currency row with no billAmount instead of writing the USD figure as NIS (the real #900003/#372 case)', () => {
+  it('EXCLUDES a foreign-currency row with no billAmount instead of writing the USD figure as NIS (aglamazo#372)', () => {
     const sheet = toSheetRows(
       creditExtraction([
         { date: '09/09/2026', merchant: 'ANTHROPIC* CLAUDE SUB', txAmount: 200, billAmount: null, currency: 'USD', detail: undefined },
